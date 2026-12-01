@@ -18,6 +18,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { Script } from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,6 +76,13 @@ for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
   const base = id ? slug(id) : (known[unnamed] || `script-${unnamed + 1}`);
   if (!id) unnamed++;
   const code = m[2].replace(/^\n/, "");
+  // Refuse to build a page whose script can't even be read: the live site
+  // keeps its last good version instead of getting stuck on "Loading".
+  try { new Script(code, { filename: `index.html <script${attrs}>` }); }
+  catch (e) {
+    const where = (e.stack || "").split("\n").slice(0, 3).join("\n");
+    fail(`a script in index.html has a syntax error, so the build stopped.\n${where}`);
+  }
   const name = `${base}.${hash(code)}.js`;
   writeFileSync(join(root, "public/js", name), code);
   scripts.push("/js/" + name);
