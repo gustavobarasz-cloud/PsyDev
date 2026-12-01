@@ -1,27 +1,26 @@
 "use client";
 
 import { useEffect } from "react";
+import sources from "@/generated/sources.json";
 
 /**
- * PsyDev's app logic is three plain browser scripts in /public/js, kept as
- * they were in the original page so behaviour stays identical:
- *   1. psydev-state.js     state, selectors and saving (localStorage)
- *   2. psydev-drawings.js  the orchard, stage drawings and illustrations
- *   3. psydev-ui.js        every screen; renders into #app
- * They must run in this order, once, after the page is in place.
- *
- * All of PsyDev's text (terms, stages, practices, captions) is in
- * /public/data/psydev-content.json. The app reads it from a
- * <script type="application/json" id="content"> element when it boots,
- * as the original single page did, so that element is added first.
+ * PsyDev is built from index.html at the top of the repository: the
+ * single-file page, with its styles, content and app scripts inline.
+ * scripts/sync-from-html.mjs splits it into files before every dev run and
+ * build, and lists them in generated/sources.json:
+ *   - sources.content  all of PsyDev's text, as JSON
+ *   - sources.scripts  the page's scripts, in page order (state, drawings,
+ *                      screens, then any add-ons such as the UX layer)
+ * The scripts read the content from a
+ * <script type="application/json" id="content"> element, as the original
+ * page did, so that element is added first. They then run once, in order.
  */
-const CONTENT = "/data/psydev-content.json";
-const SCRIPTS = ["/js/psydev-state.js", "/js/psydev-drawings.js", "/js/psydev-ui.js"];
-const LOADING = '<main class="ui-wrap" style="padding:40px 18px"><p>Loading…</p></main>';
+const FAILED = '<main class="ui-wrap" style="padding:40px 18px"><p>PsyDev couldn’t load. Please refresh the page.</p></main>';
 
 declare global {
   interface Window {
     __psydevBooted?: boolean;
+    App?: { ui?: { render?: () => void } };
   }
 }
 
@@ -42,22 +41,27 @@ export default function PsyDevApp() {
     window.__psydevBooted = true;
     (async () => {
       try {
-        const res = await fetch(CONTENT);
-        if (!res.ok) throw new Error("Could not load " + CONTENT);
+        const res = await fetch(sources.content);
+        if (!res.ok) throw new Error("Could not load " + sources.content);
         const data = document.createElement("script");
         data.type = "application/json";
         data.id = "content";
         data.textContent = await res.text();
         document.body.appendChild(data);
-        for (const src of SCRIPTS) await load(src);
+        for (const src of sources.scripts) await load(src);
+        // In the single page, the screens script waits for DOMContentLoaded,
+        // so add-ons loaded after it are in place before the first render.
+        // Here the page has already loaded, so it renders straight away;
+        // render once more now that every script is in.
+        window.App?.ui?.render?.();
       } catch (err) {
         const el = document.getElementById("app");
-        if (el) el.innerHTML = '<main class="ui-wrap" style="padding:40px 18px"><p>PsyDev couldn’t load. Please refresh the page.</p></main>';
+        if (el) el.innerHTML = FAILED;
         console.error(err);
       }
     })();
   }, []);
 
   // The scripts own everything inside #app, so React renders it once and leaves it alone.
-  return <div id="app" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: LOADING }} />;
+  return <div id="app" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: sources.loading }} />;
 }

@@ -6,3 +6,11 @@ next-env.d.ts
 .vercel
 .env*.local
 .DS_Store
+
+# Generated from index.html by scripts/sync-from-html.mjs
+/generated/
+/app/globals.css
+/public/js/
+/public/data/
+/public/fonts/
+/public/manifest.json

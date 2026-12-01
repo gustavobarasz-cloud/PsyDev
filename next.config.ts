@@ -8,8 +8,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/:dir(img|fonts|js|data)/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+        // Generated from index.html with a content hash in each file name.
+        source: "/:dir(fonts|js|data)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        // Pictures keep their names, so a replaced picture shows within a day.
+        source: "/img/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
     ];
   },

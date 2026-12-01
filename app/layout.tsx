@@ -4,6 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "PsyDev",
   description: "Psychology Development: a study and practice notebook.",
+  manifest: "/manifest.json",
 };
 
 export const viewport: Viewport = {

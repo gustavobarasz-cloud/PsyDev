@@ -17,20 +17,31 @@ Node 20.9 or newer.
 
 ## How it is put together
 
+`index.html` at the top of the repository is the source of truth: the single-file PsyDev page, with its styles, fonts, content and scripts all inline, exactly as it runs on its own. To change the app, replace `index.html` (and `manifest.json`, if it changed) and push to `main`. Vercel rebuilds and the live site updates.
+
+Before every `npm run dev` and `npm run build`, `scripts/sync-from-html.mjs` splits `index.html` into files Next.js serves. Those files are generated, so they are not committed:
+
 | Path | What it is |
 | --- | --- |
-| `app/layout.tsx` | Page shell, title and viewport |
-| `app/globals.css` | All of PsyDev's styling, unchanged from the original page |
+| `app/globals.css` | Every `<style>` block, with the fonts as files |
+| `public/fonts/` | Public Sans and Shippori Mincho |
+| `public/data/content.<hash>.json` | All of PsyDev's text: terms, stages, practices, captions |
+| `public/js/<name>.<hash>.js` | Each script, in page order: state, drawings, screens, then add-ons such as the UX layer |
+| `public/manifest.json` | From `manifest.json`, with `start_url` set to `/` |
+| `generated/sources.json` | The file names above, for the page to load |
+
+Each generated file name carries a hash of its contents, so browsers never keep an old copy after an update.
+
+The rest is the Next.js shell:
+
+| Path | What it is |
+| --- | --- |
+| `app/layout.tsx` | Page shell, title, viewport and manifest link |
 | `app/page.tsx` | The one page |
-| `components/PsyDevApp.tsx` | Mounts the app: loads the content, then the three app scripts in order |
-| `public/js/psydev-state.js` | State, selectors and saving |
-| `public/js/psydev-drawings.js` | The orchard, stage drawings and illustrations |
-| `public/js/psydev-ui.js` | Every screen; renders into `#app` |
-| `public/data/psydev-content.json` | All of PsyDev's text: terms, stages, practices, captions |
-| `public/fonts/` | Public Sans and Shippori Mincho (were inlined in the original page) |
+| `components/PsyDevApp.tsx` | Mounts the app: loads the content, then the scripts in order |
 | `public/img/` | The 506 illustrations (`.webp`) |
 
-The app logic is kept as the original plain browser scripts rather than rewritten, so every screen, drawing and interaction behaves exactly as it did. React renders the page shell once and the scripts own everything inside `#app`.
+The app logic is kept as the original plain browser scripts rather than rewritten, so every screen, drawing and interaction behaves exactly as it does in the single page. React renders the page shell once and the scripts own everything inside `#app`.
 
 ## Pictures
 
@@ -56,7 +67,7 @@ Everything else (screen wake lock during the chant timer, the tone, the drawings
 No configuration is needed. Import the repository in Vercel and it detects Next.js.
 
 - Framework preset: Next.js
-- Build command: `next build` (default)
+- Build command: `npm run build` (default; it runs the sync first)
 - Output: default (`.next`)
 - Install command: `npm install` (default)
 - Environment variables: none
