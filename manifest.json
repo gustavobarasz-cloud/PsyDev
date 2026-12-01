@@ -1,0 +1,21 @@
+{
+  "name": "PsyDev \u2014 States, Stages & Presence",
+  "short_name": "PsyDev",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#E9ECE8",
+  "theme_color": "#E9ECE8",
+  "description": "Moment-to-moment states, developmental stages, and somatic/ACT practices.",
+  "icons": [
+    {
+      "src": "img/dg/strategist-icon.webp",
+      "sizes": "192x192",
+      "type": "image/webp"
+    },
+    {
+      "src": "img/dg/unitive-icon.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}
