@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   // Vercel detects Next.js and builds it with no extra settings.
   poweredByHeader: false,
   images: { unoptimized: true },
+  async rewrites() {
+    // See scripts/sync-from-html.mjs: /img-v/<version>/x.webp serves /img/x.webp.
+    return [{ source: "/img-v/:version/:path*", destination: "/img/:path*" }];
+  },
   async headers() {
     return [
       {
@@ -13,9 +17,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
-        // Pictures keep their names, so a replaced picture shows within a day.
-        source: "/img/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+        // The page asks for pictures at /img-v/<version>/..., where the
+        // version changes whenever any picture does, so they can be cached.
+        source: "/img-v/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
   },

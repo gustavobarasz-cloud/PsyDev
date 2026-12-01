@@ -16,7 +16,7 @@
 // index.html and pushing to main is all it takes to update the live site.
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Script } from "node:vm";
 import { fileURLToPath } from "node:url";
@@ -55,12 +55,35 @@ css = css.replace(fontFace, (whole, decl, ext, data) => {
 if (/url\(data:font\//.test(css)) fail("a font in index.html is in a format this script doesn't recognise.");
 writeFileSync(join(root, "app/globals.css"), css + "\n");
 
+// ---- Picture version ----
+// The page refers to pictures as "img/...". Those references are pointed at
+// /img-v/<version>/..., where <version> is a hash of every picture in
+// public/img, and next.config.ts maps that back to /img. When any picture
+// is added or changed, every picture gets a new address, so no browser keeps
+// an old copy (or an old "not found") of it.
+const imgRoot = join(root, "public/img");
+const imgHash = createHash("sha256");
+const walk = (dir, rel = "") => {
+  for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) {
+    if (e.name.startsWith(".")) continue;
+    const r = rel ? rel + "/" + e.name : e.name;
+    if (e.isDirectory()) walk(join(dir, e.name), r);
+    else if (e.isFile()) { imgHash.update(r + "\0"); imgHash.update(readFileSync(join(dir, e.name))); }
+  }
+};
+if (existsSync(imgRoot)) walk(imgRoot);
+const imgVersion = imgHash.digest("hex").slice(0, 10);
+const imgBase = `/img-v/${imgVersion}/`;
+let imgRefs = 0;
+const pointPictures = (code) => code.replace(/(["'])img\//g, (_, q) => { imgRefs++; return q + imgBase; });
+
 // ---- Content JSON ----
 const contentM = html.match(/<script[^>]*type="application\/json"[^>]*id="content"[^>]*>([\s\S]*?)<\/script>/)
   || html.match(/<script[^>]*id="content"[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/);
 if (!contentM) fail('no <script type="application/json" id="content"> found in index.html.');
 let content;
 try { content = JSON.stringify(JSON.parse(contentM[1])); } catch (e) { fail("the content JSON in index.html doesn't parse: " + e.message); }
+content = pointPictures(content);
 const contentName = `content.${hash(content)}.json`;
 writeFileSync(join(root, "public/data", contentName), content);
 
@@ -75,7 +98,7 @@ for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
   const id = (attrs.match(/\bid="([^"]+)"/) || [])[1];
   const base = id ? slug(id) : (known[unnamed] || `script-${unnamed + 1}`);
   if (!id) unnamed++;
-  const code = m[2].replace(/^\n/, "");
+  const code = pointPictures(m[2].replace(/^\n/, ""));
   // Refuse to build a page whose script can't even be read: the live site
   // keeps its last good version instead of getting stuck on "Loading".
   try { new Script(code, { filename: `index.html <script${attrs}>` }); }
@@ -110,5 +133,5 @@ if (existsSync(manSrc)) {
 writeFileSync(join(root, "generated/sources.json"),
   JSON.stringify({ content: "/data/" + contentName, scripts, loading, manifest }, null, 2) + "\n");
 
-console.log(`sync-from-html: ${styles.length} style blocks, ${fonts.length} fonts, ${scripts.length} scripts, content ${(content.length / 1024).toFixed(0)} KB${manifest ? ", manifest" : ""}.`);
+console.log(`sync-from-html: ${styles.length} style blocks, ${fonts.length} fonts, ${scripts.length} scripts, content ${(content.length / 1024).toFixed(0)} KB${manifest ? ", manifest" : ""}, ${imgRefs} picture references -> ${imgBase}`);
 for (const s of scripts) console.log("  " + s);

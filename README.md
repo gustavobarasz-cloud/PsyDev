@@ -30,7 +30,7 @@ Before every `npm run dev` and `npm run build`, `scripts/sync-from-html.mjs` spl
 | `public/manifest.json` | From `manifest.json`, with `start_url` set to `/` |
 | `generated/sources.json` | The file names above, for the page to load |
 
-Each generated file name carries a hash of its contents, so browsers never keep an old copy after an update.
+Each generated file name carries a hash of its contents, so browsers never keep an old copy after an update. Pictures work the same way: the page's `img/...` references are pointed at `/img-v/<version>/...`, where the version is a hash of everything in `public/img`, and `next.config.ts` maps that back to `public/img`. Adding or changing any picture gives every picture a new address.
 
 The rest is the Next.js shell:
 
