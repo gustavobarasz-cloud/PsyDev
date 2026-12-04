@@ -1,7 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import sources from "@/generated/sources.json";
+import { REGISTERED_EXHIBITS, renderExhibit } from "./exhibits/ExhibitRegistry";
+import type { ExhibitMount, TermMode, WorldDepth } from "./exhibits/types";
+import { PRACTICE_GUIDES } from "./practice";
+import "./exhibits/exhibits.css";
 
 /**
  * PsyDev is built from index.html at the top of the repository: the
@@ -17,12 +22,12 @@ import sources from "@/generated/sources.json";
  */
 const FAILED = '<main class="ui-wrap" style="padding:40px 18px"><p>PsyDev couldn’t load. Please refresh the page.</p></main>';
 
-declare global {
-  interface Window {
-    __psydevBooted?: boolean;
-    App?: { ui?: { render?: () => void } };
-  }
-}
+const VALID_DEPTHS = new Set<WorldDepth>(["glance", "understand", "deeper", "gold"]);
+
+const LegacyAppShell = React.memo(function LegacyAppShell() {
+  // The scripts own everything inside #app, so React renders it once and never re-renders it.
+  return <div id="app" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: sources.loading }} />;
+});
 
 function load(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -36,8 +41,44 @@ function load(src: string): Promise<void> {
 }
 
 export default function PsyDevApp() {
+  const [exhibits, setExhibits] = useState<ExhibitMount[]>([]);
+
+  const syncExhibits = useCallback(() => {
+    const appEl = document.getElementById("app");
+    if (!appEl) {
+      setExhibits([]);
+      return;
+    }
+    const slots = appEl.querySelectorAll<HTMLElement>("[data-psy-exhibit]");
+    const termMode: TermMode = window.App?._ux?.mode?.() === "p" ? "p" : "b";
+    const next: ExhibitMount[] = [];
+    slots.forEach((el) => {
+      const kind = el.getAttribute("data-psy-exhibit") === "stage" ? "stage" : "world";
+      const id = el.getAttribute("data-id") || "";
+      const rawDepth = (el.getAttribute("data-depth") || "glance") as WorldDepth;
+      const depth: WorldDepth = VALID_DEPTHS.has(rawDepth) ? rawDepth : "glance";
+      if (!id) return;
+      next.push({
+        key: `${kind}:${id}`,
+        kind,
+        id,
+        depth,
+        termMode,
+        el,
+      });
+    });
+    setExhibits(next);
+  }, []);
+
   useEffect(() => {
-    if (window.__psydevBooted) return;
+    window.__PSY_REACT_EXHIBITS = REGISTERED_EXHIBITS;
+    window.__PSY_PRACTICE_GUIDES = PRACTICE_GUIDES;
+    window.__psyReactSync = () => syncExhibits();
+
+    if (window.__psydevBooted) {
+      syncExhibits();
+      return;
+    }
     window.__psydevBooted = true;
     (async () => {
       try {
@@ -54,14 +95,27 @@ export default function PsyDevApp() {
         // Here the page has already loaded, so it renders straight away;
         // render once more now that every script is in.
         window.App?.ui?.render?.();
+        syncExhibits();
       } catch (err) {
         const el = document.getElementById("app");
         if (el) el.innerHTML = FAILED;
         console.error(err);
       }
     })();
-  }, []);
 
-  // The scripts own everything inside #app, so React renders it once and leaves it alone.
-  return <div id="app" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: sources.loading }} />;
+    return () => {
+      window.__psyReactSync = undefined;
+    };
+  }, [syncExhibits]);
+
+  return (
+    <>
+      <LegacyAppShell />
+      {exhibits.map((ex) => {
+        const node = renderExhibit(ex.kind, ex.id, ex.depth, ex.termMode);
+        if (!node) return null;
+        return createPortal(node, ex.el, ex.key);
+      })}
+    </>
+  );
 }
