@@ -7145,17 +7145,17 @@ var App = (function () {
           }
         }
         cardsHtml += '<section class="pg-sec wd-deep-card">' +
-          '<p class="ui-eyebrow">Mastery Card 1 · Horizontal Ripening & Look-Alikes</p>' +
+          '<p class="ui-eyebrow">Mastery Card 1 · Ripening, Look-Alikes & Voice</p>' +
           (ripHtml ? '<h3>Horizontal ripening vs. premature stretch</h3>' + ripHtml : '') +
           (D.lookalikes ? '<h3>Look-alikes & false positives</h3>' + blocks(D.lookalikes) : '') +
+          (D.sounds ? '<h3 style="margin-top:18px">How it sounds in the room</h3>' + blocks(D.sounds) : '') +
         '</section>';
 
         // Mastery Card 2: Dignity, How It Sounds & Somatic/Attachment Floor (Where the Lens Fails)
         cardsHtml += '<section class="pg-sec wd-deep-card">' +
-          '<p class="ui-eyebrow">Mastery Card 2 · Dignity &amp; Voice</p>' +
+          '<p class="ui-eyebrow">Mastery Card 2 · Dignity</p>' +
           '<h3>Dignity at this layer</h3>' + (VZ().html("deck", id) || blocks(D.dignity)) +
-          (D.sounds ? '<h3 style="margin-top:18px">How it sounds in the room</h3>' + blocks(D.sounds) : '') +
-                  '</section>';
+        '</section>';
 
         // Mastery Card 3: Safe-to-Fail Experiment (UN-ORPHANED!), Many Maps, Study Together & Research Notes
         cardsHtml += '<section class="pg-sec wd-deep-card">' +
