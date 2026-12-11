@@ -675,8 +675,13 @@ button.ui-primary{background:var(--ink);color:var(--paper)}
 .tc-card{border-top:1px solid var(--line2);padding-top:4px}
 .tc-txt{min-height:5.6em}
 .pg-head:has(.sg-seal){position:relative;padding-right:96px}
-.sg-seal{position:absolute;right:0;top:4px;width:84px;height:84px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 1px var(--line2)}
-@media (max-width:460px){.pg-head:has(.sg-seal){padding-right:72px}.sg-seal{width:62px;height:62px}}
+.sg-seal-btn{position:absolute;right:0;top:4px;width:84px;height:84px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}
+.sg-seal{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:0 0 0 1px var(--line2);transition:box-shadow 140ms}
+.sg-seal-btn.is-on .sg-seal{box-shadow:0 0 0 3px var(--accent)}
+.sg-seal-star{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;line-height:26px;text-align:center;box-shadow:0 0 0 2px var(--paper)}
+.sg-where{font:14.5px/1.55 var(--sans);color:var(--muted);margin:0 0 10px}
+.sg-where strong{color:var(--body);font-weight:600}
+@media (max-width:460px){.pg-head:has(.sg-seal){padding-right:72px}.sg-seal-btn{width:62px;height:62px}.sg-seal-star{width:22px;height:22px;line-height:22px;font-size:12px}}
 .dk-pic{aspect-ratio:16/10;overflow:hidden;border-radius:10px;background:#d9cdb3}
 .dk-pic .dk-img{width:100%;height:100%;object-fit:cover;aspect-ratio:auto;border-radius:0;transform-origin:0% 50%;transform:scale(1.7);transition:transform .9s cubic-bezier(.45,.05,.25,1),transform-origin .9s cubic-bezier(.45,.05,.25,1)}
 .dk-pic[data-s="1"] .dk-img{transform-origin:100% 50%;transform:scale(1.7)}
@@ -7077,20 +7082,20 @@ var App = (function () {
       '<div class="pg-head sg-head"' + tintStyle(g.tint) + '>' +
         '<p class="sub">' + esc(g.sub || "One of seven ways of making meaning") + '</p>' +
         '<h1>' + esc(dispTitle) + '</h1>' +
-        (g.v2 ? '<img class="sg-seal" src="img/dg/' + g.id + '-icon.webp" alt="" decoding="async">' : '') +
+        (g.v2 && id === "early" ? '<img class="sg-seal" src="img/dg/' + g.id + '-icon.webp" alt="" decoding="async" style="position:absolute;right:0;top:4px;width:84px;height:84px">' : g.v2 ? '<button type="button" class="sg-seal-btn' + (isFocused ? ' is-on' : '') + '" data-act="setFocus" data-v="' + (isFocused ? "" : id) + '" aria-pressed="' + (isFocused ? "true" : "false") + '" aria-label="' + (isFocused ? "Focus layer: on. Press to clear." : "Make this my focus layer") + '"><img class="sg-seal" src="img/dg/' + g.id + '-icon.webp" alt="" decoding="async">' + (isFocused ? '<span class="sg-seal-star" aria-hidden="true">★</span>' : '') + '</button>' : '') +
         '<p class="ui-lede">' + md(g.glance.core) + '</p>' +
-        arcHtml +
-        structHtml +
       '</div>' +
       (g.v2 ? "" : VZ().hero("stageart", id)) +
-      '<div class="wd-action-row">' +
-        '<button type="button" class="wd-btn-innow' + (isFocused ? ' is-on' : '') + '" data-act="setFocus" data-v="' + (isFocused ? "" : id) + '">' + (isFocused ? '★ My focus layer (clear)' : '☆ Make this my focus layer') + '</button>' +
-        '<button type="button" class="wd-btn-act" data-act="gStageGo" data-v="' + esc(id) + ':frame">Work with ' + esc(dispTitle) + ' in Grow →</button>' +
-      '</div>' +
       ladderHtml +
       stageHeroHtml;
 
-    var cardsHtml = "";
+    var whereHtml = "";
+    if (d === "glance" && (g.arc || g.struct)) {
+      var wA = g.arc, wS = g.struct;
+      if (wA) whereHtml += '<p class="sg-where">' + [wA.half, wA.order, wA.society].filter(Boolean).map(esc).join(" · ") + '. <em>Center of gravity, not a rank.</em></p>';
+      if (wS) whereHtml += '<p class="sg-where"><strong>Rhythm:</strong> ' + esc(wS.rhythm) + (wS.rhythmSub ? " (" + esc(wS.rhythmSub) + ")" : "") + '. <strong>Perspective:</strong> ' + esc(wS.person) + '. <strong>Time horizon:</strong> ' + esc(wS.time) + '. <strong>Holds truth as:</strong> ' + esc(wS.truth) + '.</p>';
+    }
+    var cardsHtml = whereHtml;
     if (g.v2) {
       var x = g.glance, D = g.deeper;
       if (d === "glance") {
