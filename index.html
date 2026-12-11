@@ -6776,11 +6776,6 @@ var App = (function () {
     h += thresholdHtml({ home: true });
     var last = s.settings.last && s.settings.last.route;
     if (last && /^(world|stage|intro|bridge|maps|refworlds|dignity|matrix|about)/.test(last)) h += '<button class="st-link" data-act="nav" data-r="' + esc(last) + '"><span><span class="ui-eyebrow">Continue</span><b>' + esc(routeLabel(last)) + "</b></span></button>";
-    h += '<section class="pg-sec" aria-labelledby="h-w"><h2 id="h-w">The Ten Worlds</h2><p class="ui-muted">' + md({ p: "Ten states anyone can move through in a single day. Each one contains all the others. Tap a world to open it.", b: "Ten life states anyone can manifest at any moment. Each contains all ten. Tap a world to open it." }) + "</p>";
-    h += '<div class="st-grid w5">' + C.worlds.map(function (w) {
-      return '<button class="st-tile has-enso" data-act="nav" data-r="world/' + w.id + '/glance">' + (VZ().tile ? VZ().tile(w.id) : '<span class="k" lang="ja">' + esc(w.kanji) + "</span>") + "<b>" + md(w.name) + "</b></button>";
-    }).join("") + "</div>";
-    h += '</section>';
     var allSt = (C.earlyStage ? [C.earlyStage] : []).concat(C.stages || []);
     h += '<section class="pg-sec" aria-labelledby="h-s"><h2 id="h-s">The layers</h2><p class="ui-muted">The early self is the outermost layer, then come seven more ways of making meaning, each its own kind of tree, each holding the ones outside it. A layer describes a way of seeing, never a person. Tap a layer to open it.</p>';
     h += '<div class="st-grid w4">' + allSt.map(function (g) {
