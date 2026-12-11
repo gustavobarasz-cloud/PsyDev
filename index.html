@@ -675,6 +675,11 @@ button.ui-primary{background:var(--ink);color:var(--paper)}
 .tc-card{border-top:1px solid var(--line2);padding-top:4px}
 .tc-txt{min-height:5.6em}
 .pg-head:has(.sg-seal){position:relative;padding-right:96px}
+.art-wrap{position:relative}
+.art-wrap .vz{margin-top:0}
+.art-tog{position:absolute;top:8px;right:8px;z-index:3;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);font-size:13px;line-height:1;cursor:pointer;padding:0}
+.art-strip{display:flex;align-items:center;min-height:42px;margin:14px 0 18px;padding:0 48px 0 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:color-mix(in srgb,var(--tint,var(--card2)) 40%,var(--card));font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.art-wrap.is-collapsed .art-tog{top:6px;right:6px}
 .sg-seal-btn{position:absolute;right:0;top:4px;width:84px;height:84px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}
 .sg-seal{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:0 0 0 1px var(--line2);transition:box-shadow 140ms}
 .sg-seal-btn.is-on .sg-seal{box-shadow:0 0 0 3px var(--accent)}
@@ -2140,7 +2145,7 @@ var App = (function () {
 
   /* ---------- shape ---------- */
   function fresh() {
-    return { schemaVersion: SCHEMA, savedAt: null, settings: { term: "b", focus: null, textSize: null, contrast: null, light: null, onboarded: false, last: { tab: "study", route: "study" } }, entries: [], backup: { lastExport: null } };
+    return { schemaVersion: SCHEMA, savedAt: null, settings: { term: "b", focus: null, textSize: null, contrast: null, light: null, artHidden: null, onboarded: false, last: { tab: "study", route: "study" } }, entries: [], backup: { lastExport: null } };
   }
   var TEXTSIZES = ["std", "lg", "xl"];
   function validate(s) {
@@ -2154,6 +2159,7 @@ var App = (function () {
       if (s.settings.textSize != null && TEXTSIZES.indexOf(s.settings.textSize) < 0) errs.push("settings.textSize invalid");
       if (s.settings.contrast != null && typeof s.settings.contrast !== "boolean") errs.push("settings.contrast invalid");
       if (s.settings.light != null && typeof s.settings.light !== "boolean") errs.push("settings.light invalid");
+      if (s.settings.artHidden != null && typeof s.settings.artHidden !== "boolean") errs.push("settings.artHidden invalid");
     }
     if (!Array.isArray(s.entries)) errs.push("entries is not a list");
     else s.entries.forEach(function (e, i) {
@@ -2184,6 +2190,7 @@ var App = (function () {
       case "settings/setTerm": if (p !== "b" && p !== "p") return s; n = clone(s); n.settings.term = p; return n;
       case "settings/setTextSize": if (p !== null && TEXTSIZES.indexOf(p) < 0) return s; n = clone(s); n.settings.textSize = p; return n;
       case "settings/setContrast": if (p !== null && typeof p !== "boolean") return s; n = clone(s); n.settings.contrast = p; return n;
+      case "settings/setArtHidden": if (p !== null && typeof p !== "boolean") return s; n = clone(s); n.settings.artHidden = p; return n;
       case "settings/setLight": if (p !== null && typeof p !== "boolean") return s; n = clone(s); n.settings.light = p; return n;
       case "settings/setFocus": if (p !== null && STAGES.indexOf(p) < 0) return s; n = clone(s); n.settings.focus = p; return n;
       case "settings/onboarded": n = clone(s); n.settings.onboarded = true; return n;
@@ -2285,6 +2292,8 @@ var App = (function () {
     ok(reduce(d1, "settings/setTextSize", "huge") === d1 && reduce(d1, "settings/setTextSize", null).settings.textSize === null, "setTextSize rejects bad value, null follows the phone");
     var d2 = reduce(reduce(s0, "settings/setContrast", true), "settings/setLight", true); ok(d2.settings.contrast === true && d2.settings.light === true && validate(d2).length === 0, "contrast and light settings");
     ok(reduce(d2, "settings/setContrast", "yes") === d2 && reduce(d2, "settings/setLight", 1) === d2, "contrast and light reject non-boolean");
+    var ah = reduce(s0, "settings/setArtHidden", true); ok(ah.settings.artHidden === true && validate(ah).length === 0 && reduce(ah, "settings/setArtHidden", "yes") === ah, "setArtHidden validates and rejects non-boolean");
+    var od = clone(s0); delete od.settings.artHidden; ok(validate(od).length === 0, "older saves without artHidden still validate");
     var od = clone(s0); delete od.settings.textSize; delete od.settings.contrast; delete od.settings.light; ok(validate(od).length === 0, "older saves without display settings still validate");
     var bd = clone(s0); bd.settings.textSize = "giant"; ok(validate(bd).length === 1, "bad textSize fails validation");
     ok(d1.settings.term === "b" && d1.settings.focus === null, "display settings leave lens and focus untouched");
@@ -6573,6 +6582,11 @@ var App = (function () {
     return top + '<main id="view" tabindex="-1"><div class="ui-wrap">' + banner + inner + "</div></main>" + (opts.nonav ? "" : nav);
   }
   function chantIcon() { return '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">' + IC.enso + "</svg>"; }
+  function artWrap(html) {
+    if (!html) return "";
+    var c = !!(ST().settings && ST().settings.artHidden);
+    return '<div class="art-wrap' + (c ? " is-collapsed" : "") + '"><button type="button" class="art-tog" data-act="artToggle" aria-expanded="' + (!c) + '" aria-label="' + (c ? "Show illustration" : "Hide illustration") + '"><span aria-hidden="true">' + (c ? "▾" : "▴") + "</span></button>" + (c ? '<div class="art-strip"><span>Illustration</span></div>' : html) + "</div>";
+  }
   function tintStyle(t) { return t ? ' style="--tint:var(--t-' + t + ');--tink:var(--i-' + t + ')"' : ""; }
 
   /* ---------- study ---------- */
@@ -6860,6 +6874,7 @@ var App = (function () {
     var worldHeroHtml = hasReactWorld
       ? '<div class="psy-exhibit-slot" data-psy-exhibit="world" data-id="' + esc(id) + '" data-depth="' + esc(d) + '"></div>'
       : VZ().hero("world", id);
+    worldHeroHtml = artWrap(worldHeroHtml);
 
     var h = dkBan("world-" + id, "", "", d !== "glance") +
       '<div class="pg-head has-bleed wd-head wd-gallery">' +
@@ -7077,6 +7092,7 @@ var App = (function () {
     var stageHeroHtml = (window.__PSY_REACT_EXHIBITS && window.__PSY_REACT_EXHIBITS.stage && window.__PSY_REACT_EXHIBITS.stage[id])
       ? '<div class="psy-exhibit-slot" data-psy-exhibit="stage" data-id="' + esc(id) + '" data-depth="' + esc(d) + '"></div>'
       : VZ().hero("stage", id);
+    stageHeroHtml = artWrap(stageHeroHtml);
 
     var h = dkBan("stage-" + g.id, "", "", d !== "glance") +
       '<div class="pg-head sg-head"' + tintStyle(g.tint) + '>' +
@@ -8777,7 +8793,7 @@ var App = (function () {
     return {
       text: st.textSize || sysText(), textOwn: !!st.textSize,
       contrast: typeof st.contrast === "boolean" ? st.contrast : mq("(prefers-contrast: more)"), contrastOwn: typeof st.contrast === "boolean",
-      light: typeof st.light === "boolean" ? st.light : saver, lightOwn: typeof st.light === "boolean"
+      light: typeof st.light === "boolean" ? st.light : saver, lightOwn: typeof st.light === "boolean", artHidden: st.artHidden === true
     };
   }
   function pixFor(im) {
@@ -8854,6 +8870,8 @@ var App = (function () {
     h += '<p class="ui-note">High contrast gives stronger text, clearer outlines and no faint background art, in light and dark.</p>';
     h += seg("Pictures", "setLight", [["0", "Full pictures", !c.light], ["1", "Light mode", c.light]]);
     h += '<p class="ui-note">Light mode skips the decorative pictures, so pages load faster and use less data. Your text and layout stay the same.</p>';
+    h += seg("Header illustration", "setArtHidden", [["0", "Shown", !c.artHidden], ["1", "Collapsed", c.artHidden]]);
+    h += '<p class="ui-note">On world and layer pages, the large illustration can fold into a thin strip. The small arrow at its top right does the same.</p>';
     if (c.textOwn || c.contrastOwn || c.lightOwn) h += '<div class="ui-row"><button type="button" data-act="displayReset">Match my phone again</button></div>';
     return h + "</section>";
   }
@@ -8861,6 +8879,7 @@ var App = (function () {
     if (a === "setTextSize") App.dispatch("settings/setTextSize", v || null);
     else if (a === "setContrast") App.dispatch("settings/setContrast", v === "1");
     else if (a === "setLight") App.dispatch("settings/setLight", v === "1");
+    else if (a === "setArtHidden") App.dispatch("settings/setArtHidden", v === "1");
     else if (a === "displayReset") { App.dispatch("settings/setTextSize", null); App.dispatch("settings/setContrast", null); App.dispatch("settings/setLight", null); }
     applyDisplay();
   }
@@ -8957,7 +8976,8 @@ var App = (function () {
       case "studyPrint": printSheet(v); break;
       case "setTerm": App.dispatch("settings/setTerm", v); render(); break;
       case "setFocus": App.dispatch("settings/setFocus", v || null); render(); break;
-      case "setTextSize": case "setContrast": case "setLight": case "displayReset": dispAct(a, v); render(); break;
+      case "setTextSize": case "setContrast": case "setLight": case "setArtHidden": case "displayReset": dispAct(a, v); render(); break;
+      case "artToggle": App.dispatch("settings/setArtHidden", !(ST().settings && ST().settings.artHidden)); render(); break;
       case "term": {
         var k = t.getAttribute("data-k"), T = C.terms[k], pop = document.getElementById(t.getAttribute("aria-controls")), open = t.getAttribute("aria-expanded") === "true";
         if (!pop || !T) break; t.setAttribute("aria-expanded", String(!open));
