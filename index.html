@@ -2057,6 +2057,12 @@ circle.ts-d{fill:var(--tsd);stroke:rgba(37,70,107,.25)}circle.ts-s{fill:var(--ts
 .sgi-det-p{margin:10px 0 6px}
 .sgi-det-l{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
 .sgi-det{width:100%;min-height:44px;box-sizing:border-box}
+.wd-src{margin:18px 2px 4px;font-size:13px}
+.wd-src>summary{cursor:pointer;color:var(--muted);min-height:32px;display:flex;align-items:center;list-style:none}
+.wd-src>summary::-webkit-details-marker{display:none}
+.wd-src>summary::after{content:" ▾";margin-left:6px;font-size:11px}
+.wd-src[open]>summary::after{content:" ▴"}
+.wd-src-in{padding:4px 0 8px;font-size:13.5px}
 .wd-study{margin:26px 0 8px;border:1.5px solid var(--line2);border-radius:var(--r);background:var(--card);padding:0 15px}
 .wd-study>summary{min-height:52px}
 .wd-study-in{padding:0 0 14px}
@@ -6801,6 +6807,10 @@ var App = (function () {
     if (qs || pr || det) h += '<div class="ui-row"><button type="button" class="ui-primary" data-act="studyPrint" data-v="' + kind + ":" + esc(o.id) + '">Printable sheet</button></div>';
     return h + "</div></details>";
   }
+  function sourcesFold(inner) {
+    if (!inner || !String(inner).replace(/<[^>]*>/g, "").trim()) return "";
+    return '<details class="wd-src"><summary>Sources</summary><div class="wd-src-in">' + inner + "</div></details>";
+  }
   function printSheet(v) {
     var p = String(v || "").split(":"), o = studyObj(p[0], p[1]), S = o && o.study;
     if (!S) return;
@@ -6952,9 +6962,11 @@ var App = (function () {
         else { if (!cur) { cur = { h: null, body: [] }; groups.push(cur); } cur.body.push(b); }
       });
       var card1 = [], card2 = [], card3 = [];
+      var researchGroups = [];
       groups.forEach(function (gr, gi) {
         var title = gr.h ? pick(gr.h.x) : "";
-        if (/^(From Ri to Ji|A small experiment|Gosho trailhead|Watch for|Study together|Research says|Interpretation)/i.test(title)) card3.push(gr);
+        if (/^Research says/i.test(title)) researchGroups.push(gr);
+        else if (/^(From Ri to Ji|A small experiment|Gosho trailhead|Watch for|Study together|Interpretation)/i.test(title)) card3.push(gr);
         else if (/^(Where the lens fails|The two faces|The mastery trap|Three Realms)/i.test(title)) card2.push(gr);
         else if (gi < 2 || /^(Buddhahood within|The nine worlds within|The Bidirectional|Lotus Sutra|Primary)/i.test(title)) card1.push(gr);
         else card2.push(gr);
@@ -6966,14 +6978,14 @@ var App = (function () {
       }
       cardsHtml += renderDeepCard("Mastery Card 1 · Primary Proof & Bidirectional Mirror", card1);
       cardsHtml += renderDeepCard("Mastery Card 2 · Three Truths, Realms & Mastery Trap", card2);
-      cardsHtml += renderDeepCard("Mastery Card 3 · From Ri to Ji, Trailhead & Research", card3);
+      cardsHtml += renderDeepCard("Mastery Card 3 · From Ri to Ji & Trailhead", card3);
     }
 
     if (mode() === "p" && w.psy && w.psy[d] && w.psy[d].length) cardsHtml = secs(w.psy[d], "wd-psy") + fromHtml; /* PASS3: Psychology lens renders its own deepening when the world has one */
     h += goldBarHtml + '<div class="wd-deck-zone">' + cardsHtml + '</div>';
     if (d !== "gold") h += practiceCard("world", w, d) || ((w.chant.fuel || d !== "deeper") ? chantCard(w.chant, w.id + "@" + Math.min(2, DI)) : "");
     if (d !== "gold" && mode() === "b" && w.psy && w.psy[d] && w.psy[d].length) h += lensLink("world");
-    h += studyFold(w, "world");
+    h += studyFold(w, "world") + (d === "deeper" && researchGroups ? sourcesFold(researchGroups.map(function (gr) { return blocks(gr.h ? [gr.h] : []) + blocks(gr.body); }).join("")) : "");
     var nmLow = String(nm).replace(/[*_]/g, "").toLowerCase(), idLow = String(id).toLowerCase();
     var wMine = App.sel.entriesNewestFirst(ST()).filter(function (en) {
       var x = en.data || {};
@@ -7146,9 +7158,8 @@ var App = (function () {
 
         // Mastery Card 3: Safe-to-Fail Experiment (UN-ORPHANED!), Many Maps, Study Together & Research Notes
         cardsHtml += '<section class="pg-sec wd-deep-card">' +
-          '<p class="ui-eyebrow">Mastery Card 3 · Safe-to-Fail Experiment & Research</p>' +
+          '<p class="ui-eyebrow">Mastery Card 3 · Safe-to-Fail Experiment</p>' +
           (D.experiment ? '<div class="sg-exp-card"><p class="sg-l">Safe-to-fail micro-experiment · Testing the Big Assumption</p>' + blocks(D.experiment) + '</div>' : '') +
-          (D.notes ? '<details class="ui-details" style="margin-top:14px"><summary>Research notes & primary trailhead</summary>' + blocks(D.notes) + '</details>' : '') +
         '</section>';
       }
       h += '<div class="wd-deck-zone">' + cardsHtml + '</div>';
@@ -7166,9 +7177,9 @@ var App = (function () {
       h += g.understand.map(function (s) { return '<section class="pg-sec"><h2>' + md(s.h) + "</h2>" + VZ().after(s.h) + blocks(s.body) + "</section>"; }).join("") + chantCard(g.chant);
     } else {
       var D = g.deeper;
-      h += [["Look-alikes", D.lookalikes], ["Dignity at this layer", D.dignity], ["How it sounds", D.sounds], ["Research notes", D.notes]].map(function (s, k) { return '<details class="ui-details"' + (k === 0 ? " open" : "") + "><summary>" + s[0] + "</summary>" + blocks(s[1]) + "</details>"; }).join("");
+      h += [["Look-alikes", D.lookalikes], ["Dignity at this layer", D.dignity], ["How it sounds", D.sounds]].map(function (s, k) { return '<details class="ui-details"' + (k === 0 ? " open" : "") + "><summary>" + s[0] + "</summary>" + blocks(s[1]) + "</details>"; }).join("");
     }
-    h += sgiReading(g, d) + studyFold(g, "stage");
+    h += sgiReading(g, d) + studyFold(g, "stage") + (d === "deeper" && g.deeper && g.deeper.notes ? sourcesFold(blocks(g.deeper.notes)) : "");
     var gLow = String(pick(g.name)).replace(/[*_]/g, "").toLowerCase(), dispLow = String(dispTitle).replace(/[*_]/g, "").toLowerCase();
     var sMine = App.sel.entriesNewestFirst(ST()).filter(function (en) {
       var x = en.data || {};
