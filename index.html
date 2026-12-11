@@ -1261,7 +1261,8 @@ html[data-wg="unitive"]{--wg:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.
 #view .wd-deck-zone .sg-l::before,#view .wd-deck-zone .wd-deep-card>.ui-eyebrow::before{top:3px;bottom:12px}
 /* the Threshold */
 .th{position:relative;margin:6px -18px 18px;padding:22px 0 18px;background:#0e1322;color:#f3ead2;overflow:hidden;border-radius:0 0 22px 22px}
-.th-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(233,201,114,.34),rgba(233,201,114,0) 55%),linear-gradient(180deg,rgba(14,19,34,.35),#0e1322 92%),url(img/hero-night.webp) center top/cover no-repeat;opacity:.95}
+.th-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(233,201,114,.34),rgba(233,201,114,0) 55%),linear-gradient(180deg,rgba(14,19,34,.35),#0e1322 92%);opacity:.95}
+.th-sky-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:.9}
 .th-sky::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 18%,#fff8 0 1px,transparent 1.5px),radial-gradient(circle at 78% 12%,#fff9 0 1px,transparent 1.5px),radial-gradient(circle at 64% 28%,#fff6 0 1px,transparent 1.5px),radial-gradient(circle at 12% 62%,#fff6 0 1px,transparent 1.5px),radial-gradient(circle at 90% 70%,#fff7 0 1px,transparent 1.5px);animation:thtwk 5s ease-in-out infinite alternate}
 .th-stage{position:relative;width:min(100%,430px);aspect-ratio:1;margin:0 auto}
 .th-rings{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -6673,7 +6674,7 @@ var App = (function () {
     for (var pj = 0; pj < 10; pj++) lotus += petal(98, 22, pj * 36 + 18, "th-pet th-pet2");
     lotus += "</svg>";
     return '<section class="th' + (o.home ? " th-home" : "") + '" data-th="' + (o.onboarding ? "ob" : "home") + '" aria-label="The ten worlds and the eight layers">' +
-      '<div class="th-sky" aria-hidden="true"></div>' +
+      '<img class="th-sky-img" src="img/hero-night.webp" alt="" decoding="async"><div class="th-sky" aria-hidden="true"></div>' +
       '<div class="th-stage">' +
         '<svg class="th-rings" viewBox="0 0 400 400" aria-label="Eight gold rings, one inside the next: the layers">' +
           '<defs><linearGradient id="thg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e3a0"/><stop offset=".5" stop-color="#c99a3a"/><stop offset="1" stop-color="#ecd07c"/></linearGradient></defs>' + rings + '</svg>' +
