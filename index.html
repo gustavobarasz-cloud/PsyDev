@@ -1579,6 +1579,19 @@ circle.ts-d{fill:var(--tsd);stroke:rgba(37,70,107,.25)}circle.ts-s{fill:var(--ts
   :root:not([data-theme=light]) .pc-stem[aria-pressed="true"]{background:rgba(238,122,98,.12)}
 }
 
+/* nested layers drawing (How to read this map) */
+.vz-nested .nl-svg{max-width:380px}
+.nl-d{stroke:var(--line2);stroke-width:1;cursor:pointer;transition:fill .25s ease,opacity .25s ease;fill:color-mix(in srgb,var(--k) 30%,var(--card))}
+.nl-d.lit{fill:color-mix(in srgb,var(--k) 62%,var(--card))}
+.nl-d.dim{fill:color-mix(in srgb,var(--k) 9%,var(--card));opacity:.75}
+.nl-d.cur{stroke:var(--ink);stroke-width:2}
+.nl-g:focus{outline:none}.nl-g:focus-visible .nl-d{stroke:var(--focus);stroke-width:3}
+.nl-g .nl-t{fill:var(--ink);font-size:10.5px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:2.6px;stroke-linejoin:round;pointer-events:none;transition:opacity .25s}
+.nl-g.dim .nl-t{opacity:.55}
+.nl-c{fill:var(--card);stroke:var(--line2);stroke-width:1.2;cursor:pointer}
+.nl-cg:focus{outline:none}.nl-cg:focus-visible .nl-c{stroke:var(--focus);stroke-width:3}
+.nl-ct{fill:var(--muted);font-size:9px;pointer-events:none;font-weight:600}
+.nl-link{display:inline-block;margin-top:2px}
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -6339,6 +6352,50 @@ var App = (function () {
     }
   };
 })();
+/* PsyDev drawings, part 9: nested layers (How to read this map). Eight concentric rings, Unitive innermost, Early self outermost.
+   Tap or press Enter on a ring: it and every ring inside it light up. Tap again or the centre to reset. Memory-only state. */
+(function () {
+  "use strict";
+  if (!window.App || !App.viz) return;
+  var V = App.viz, H = V.h, R = V.reg, e = H.e, fig = H.fig, TAG = H.TAG, plain = H.plain, mem = H.mem;
+  var ORDER = ["unitive", "construct-aware", "strategist", "pluralist", "achiever", "expert", "diplomat", "early"], CX = 180, CY = 180, R0 = 17, R1 = 39, STEP = 18.9;
+  function outer(i) { return i === 0 ? R1 : R1 + STEP * i; }
+  function info(id) { var g = H.stage(id) || {}; return { id: id, g: g, name: id === "early" ? "Early self" : String(H.txt(g.name || id)), k: id === "early" ? "var(--accent)" : "var(--k-" + (g.tint || "kon") + ")" }; }
+  R.nested = {
+    html: function () {
+      var s = '<svg class="vz-svg nl-svg" viewBox="0 0 360 360" role="group" aria-label="Eight nested layers, innermost first: ' + ORDER.map(function (id) { return e(info(id).name); }).join(", ") + '. Choose a layer to light it and every layer inside it.">';
+      for (var i = 7; i >= 0; i--) {
+        var o = info(ORDER[i]), ro = outer(i), ri = i === 0 ? R0 : outer(i - 1), mid = (ro + ri) / 2 - 3.6;
+        s += '<g class="nl-g" data-i="' + i + '" role="button" tabindex="0" aria-pressed="false" aria-label="' + e(o.name) + (i === 0 ? ", the innermost layer" : ", holds every layer inside it") + '" style="--k:' + o.k + '">' +
+          '<circle class="nl-d" cx="' + CX + '" cy="' + CY + '" r="' + ro + '"/>' +
+          '<path id="nlp' + i + '" d="M' + (CX - mid) + " " + CY + " A" + mid + " " + mid + ' 0 0 1 ' + (CX + mid) + " " + CY + '" fill="none"/>' +
+          '<text class="nl-t"><textPath href="#nlp' + i + '" startOffset="50%" text-anchor="middle">' + e(o.name) + "</textPath></text></g>";
+      }
+      s += '<g class="nl-cg" role="button" tabindex="0" aria-label="Reset the drawing"><circle class="nl-c" cx="' + CX + '" cy="' + CY + '" r="' + R0 + '"/><text class="nl-ct" x="' + CX + '" y="' + (CY + 3) + '" text-anchor="middle" pointer-events="none">all</text></g></svg>';
+      return fig("nested", "", s, "<strong>Tap a ring.</strong> It lights up, and so does every ring inside it, because each layer holds the ones inside it.", "Early self is the outermost ring, Unitive the innermost. The rings are this app's drawing of nesting, not a measure of anyone. " + TAG.i);
+    },
+    mount: function (f) {
+      var cap = f.querySelector(".vz-cap"), gs = [].slice.call(f.querySelectorAll(".nl-g")), c = f.querySelector(".nl-cg"), k = "nested:sel";
+      var dflt = cap.innerHTML;
+      function set(i) {
+        mem[k] = i;
+        gs.forEach(function (g) {
+          var n = +g.getAttribute("data-i"), on = i >= 0 && n <= i;
+          g.querySelector(".nl-d").setAttribute("class", "nl-d" + (i < 0 ? "" : on ? " lit" : " dim") + (n === i ? " cur" : ""));
+          g.setAttribute("class", "nl-g" + (i >= 0 && !on ? " dim" : ""));
+          g.setAttribute("aria-pressed", String(n === i));
+        });
+        if (i < 0) { cap.innerHTML = dflt; return; }
+        var o = info(ORDER[i]), core = o.g.glance && o.g.glance.core ? plain(o.g.glance.core) : "";
+        cap.innerHTML = "<strong>" + e(o.name) + ":</strong> " + (i === 0 ? "the innermost layer. Nothing sits inside it, and it sits inside all the others." : "holds every layer inside it.") + (core ? " " + core : "") +
+          ' <button type="button" class="ui-link nl-link" data-act="nav" data-r="stage/' + e(o.id) + '/glance">Open this layer</button>';
+      }
+      gs.forEach(function (g) { g.addEventListener("click", function () { var n = +g.getAttribute("data-i"); set(mem[k] === n ? -1 : n); }); });
+      c.addEventListener("click", function () { set(-1); });
+      set(typeof mem[k] === "number" ? mem[k] : -1);
+    }
+  };
+})();
 </script>
 <script>
 /* PsyDev UI. Reads state only through App.getState() / selectors; changes it only through App.dispatch(). */
@@ -6490,7 +6547,7 @@ var App = (function () {
           return out;
         }
       },
-      { id: "stage", short: "What a layer is", title: C.intro[2].title, render: function () { return VZ().hero("intro", 2) + blocks(C.intro[2].body); } },
+      { id: "stage", short: "What a layer is", title: C.intro[2].title, render: function () { return VZ().hero("intro", 2) + VZ().html("nested", "") + blocks(C.intro[2].body); } },
       { id: "rank", short: "Without ranking", title: C.intro[4].title, render: function () { return VZ().hero("intro", 4) + blocks(C.intro[4].body); } }
     ];
     var L = steps.length, n = Math.max(0, Math.min(L - 1, ui.introN || 0));
