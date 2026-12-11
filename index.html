@@ -1564,7 +1564,8 @@ circle.ts-d{fill:var(--tsd);stroke:rgba(37,70,107,.25)}circle.ts-s{fill:var(--ts
 .pc-box-sub{font:13px/1.48 var(--sans);color:var(--muted);margin:6px 0 0}
 .pc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
 .pc-acts .ui-primary{margin:0}
-.pc-draw-box{margin-top:12px;padding:12px 13px;border-radius:var(--r-sm);background:var(--paper);border:1.5px dashed var(--line2)}
+.pc-draw-box{margin-top:12px;padding:12px 13px;border-radius:var(--r-sm);background:var(--card);border:1.5px dashed var(--line2)}
+.pc-pill-draw{border-style:dashed}
 .pc-draw-k{font:700 10px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 3px}
 .pc-draw-t{font:700 14.5px/1.3 var(--serif);color:var(--ink);margin:0 0 5px}
 .pc-draw-b{font:13.5px/1.5 var(--sans);color:var(--body);margin:0 0 8px}
@@ -6713,18 +6714,18 @@ var App = (function () {
       body = '<div class="pc-pills" role="group" aria-label="Vow track">' +
         tracks.map(function (tr, ti) {
           return '<button type="button" class="pc-pill" data-act="pcVow" data-k="' + esc(pk) + '" data-v="' + ti + '" aria-pressed="' + (ti === idx3) + '">' + esc(pick(tr.lab)) + '</button>';
-        }).join("") + '</div>' +
-        '<div class="pc-box"><p class="pc-box-k">' + esc(pick(curT.lab)) + '</p><p class="pc-box-q">' + md(curT.text) + '</p>' + (curT.sub ? '<p class="pc-box-sub">' + md(curT.sub) + '</p>' : '') + '</div>';
-      var drawBtn = kind === "stage" ? '<button type="button" class="dg-copy-btn" data-act="pcDraw" data-k="' + esc(pk) + '" data-v="' + esc(id) + '">' + (st.draw ? "Draw another Dignity card" : "Draw 1 Dignity card") + '</button>' : '';
-      body += '<div class="pc-acts"><button type="button" class="ui-primary" data-act="chantWith" data-q="' + esc(curV) + '" data-ctx="' + esc(nm + " · " + pick(curT.lab)) + '">' + (b ? "Chant with this vow →" : "Sit with this intention →") + '</button>' + drawBtn + '</div>';
+        }).join("") + (kind === "stage" ? '<button type="button" class="pc-pill pc-pill-draw" data-act="pcDraw" data-k="' + esc(pk) + '" data-v="' + esc(id) + '">' + (st.draw ? "Draw another Dignity card" : "Draw 1 Dignity card") + '</button>' : '') + '</div>';
+      var drawBox = "";
       if (kind === "stage" && st.draw && C.tryCards && C.tryCards[id] && C.tryCards[id][String(st.draw)]) {
         var tc = C.tryCards[id][String(st.draw)];
         var dRow = ((item.deeper && item.deeper.dignity) || []).filter(function (x) { return x.t === "table"; })[0];
         var rEl = dRow && dRow.rows && dRow.rows[st.draw - 1] ? dRow.rows[st.draw - 1] : null;
         var tryTxt = rEl ? pick(rEl[3]) : (tc.text || "");
         var elName = rEl ? pick(rEl[0]) : "Dignity card";
-        body += '<div class="pc-draw-box"><p class="pc-draw-k">Drawn Dignity Card · ' + esc(elName) + '</p><p class="pc-draw-t">' + esc(tc.name || elName) + '</p><p class="pc-draw-b">' + md(tryTxt) + (tc.notice ? ' <em>' + esc(tc.notice) + '</em>' : '') + '</p><button type="button" class="dk-chant" data-act="chantWith" data-q="' + esc((tc.name ? tc.name + ": " : "") + tryTxt) + '" data-ctx="' + esc(nm + " · " + elName) + '">' + (b ? "Chant with this card →" : "Sit with this card →") + '</button></div>';
+        drawBox = '<div class="pc-draw-box"><p class="pc-draw-k">Drawn Dignity Card · ' + esc(elName) + '</p><p class="pc-draw-t">' + esc(tc.name || elName) + '</p><p class="pc-draw-b">' + md(tryTxt) + (tc.notice ? ' <em>' + esc(tc.notice) + '</em>' : '') + '</p><button type="button" class="dk-chant" data-act="chantWith" data-q="' + esc((tc.name ? tc.name + ": " : "") + tryTxt) + '" data-ctx="' + esc(nm + " · " + elName) + '">' + (b ? "Chant with this card →" : "Sit with this card →") + '</button></div>';
       }
+      body += '<div class="pc-box"><p class="pc-box-k">' + esc(pick(curT.lab)) + '</p><p class="pc-box-q">' + md(curT.text) + '</p>' + (curT.sub ? '<p class="pc-box-sub">' + md(curT.sub) + '</p>' : '') + drawBox + '</div>' +
+        '<div class="pc-acts"><button type="button" class="ui-primary" data-act="chantWith" data-q="' + esc(curV) + '" data-ctx="' + esc(nm + " · " + pick(curT.lab)) + '">' + (b ? "Chant with this vow →" : "Sit with this intention →") + '</button></div>';
     } else {
       return null;
     }
