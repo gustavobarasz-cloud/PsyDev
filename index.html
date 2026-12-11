@@ -2075,6 +2075,29 @@ html.ps-on #print-sheet{display:block;color:#000;background:#fff;font:12pt/1.45 
 #print-sheet .ps-foot{margin-top:22pt;font-size:9pt;color:#555;border-top:1px solid #bbb;padding-top:6pt}
 }
 
+
+/* ---- display settings: text size, high contrast, light mode ---- */
+html[data-text=lg] #app,html[data-text=lg] .ux-drawer{zoom:1.14}
+html[data-text=xl] #app,html[data-text=xl] .ux-drawer{zoom:1.28}
+html[data-text=xl] .sh-top .sh-term{font-size:11px;padding:4px 7px;min-height:36px;white-space:nowrap}html[data-text=lg] .sh-top .sh-term{font-size:13px;padding:4px 10px;white-space:nowrap}
+html[data-text] .sh-title{min-width:3.2em}
+html[data-text=lg] .sh-nav{zoom:.95}html[data-text=xl] .sh-nav{zoom:.86}
+html[data-light] img[data-src]{background:color-mix(in srgb,var(--card2) 55%,transparent);border-radius:var(--r-sm)}
+html[data-light] img[data-src][alt=""]{visibility:hidden}
+:root[data-contrast=hi]{--paper:#FFFFFF;--card:#FFFFFF;--card2:#EEEEEE;--ink:#000000;--body:#000000;--muted:#1F1F1F;--line:#595959;--line2:#000000;--accent:#8A1F0B;--focus:#000000}
+:root[data-theme=dark][data-contrast=hi]{--paper:#000000;--card:#000000;--card2:#1E1E1E;--ink:#FFFFFF;--body:#FFFFFF;--muted:#E6E6E6;--line:#A6A6A6;--line2:#FFFFFF;--accent:#FFA48F;--focus:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light])[data-contrast=hi]{--paper:#000000;--card:#000000;--card2:#1E1E1E;--ink:#FFFFFF;--body:#FFFFFF;--muted:#E6E6E6;--line:#A6A6A6;--line2:#FFFFFF;--accent:#FFA48F;--focus:#FFFFFF}}
+:root[data-contrast=hi][data-lens=psy][data-wg]{--accent:#1B2A7A}
+:root[data-theme=dark][data-contrast=hi][data-lens=psy][data-wg]{--accent:#C9D3FF}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light])[data-contrast=hi][data-lens=psy][data-wg]{--accent:#C9D3FF}}
+[data-contrast=hi] :focus-visible{outline:3px solid var(--focus)!important;outline-offset:2px}
+[data-contrast=hi] .ui-card,[data-contrast=hi] .ui-banner,[data-contrast=hi] .ui-pop,[data-contrast=hi] .ui-chip,[data-contrast=hi] .ui-seg,[data-contrast=hi] .ux-row-btn,[data-contrast=hi] .ux-drawer{border:1px solid var(--line2);background-image:none}
+[data-contrast=hi] .ui-seg button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px;font-weight:700;color:var(--ink)}
+[data-contrast=hi] a,[data-contrast=hi] .ui-link{text-decoration:underline}
+[data-contrast=hi] .ui-muted,[data-contrast=hi] .ui-note{color:var(--ink)}
+[data-contrast=hi] .pg-bleed{display:none}
+[data-contrast=hi] .sh-top,[data-contrast=hi] .sh-nav{border-color:var(--line2);border-style:solid;border-width:0}
+[data-contrast=hi] .sh-top{border-bottom-width:2px}[data-contrast=hi] .sh-nav{border-top-width:2px}
 </style>
 
 </head>
@@ -2105,8 +2128,9 @@ var App = (function () {
 
   /* ---------- shape ---------- */
   function fresh() {
-    return { schemaVersion: SCHEMA, savedAt: null, settings: { term: "b", focus: null, onboarded: false, last: { tab: "study", route: "study" } }, entries: [], backup: { lastExport: null } };
+    return { schemaVersion: SCHEMA, savedAt: null, settings: { term: "b", focus: null, textSize: null, contrast: null, light: null, onboarded: false, last: { tab: "study", route: "study" } }, entries: [], backup: { lastExport: null } };
   }
+  var TEXTSIZES = ["std", "lg", "xl"];
   function validate(s) {
     var errs = [];
     if (!s || typeof s !== "object") return ["state is not an object"];
@@ -2115,6 +2139,9 @@ var App = (function () {
     else {
       if (s.settings.term !== "b" && s.settings.term !== "p") errs.push("settings.term invalid");
       if (s.settings.focus !== null && STAGES.indexOf(s.settings.focus) < 0) errs.push("settings.focus invalid");
+      if (s.settings.textSize != null && TEXTSIZES.indexOf(s.settings.textSize) < 0) errs.push("settings.textSize invalid");
+      if (s.settings.contrast != null && typeof s.settings.contrast !== "boolean") errs.push("settings.contrast invalid");
+      if (s.settings.light != null && typeof s.settings.light !== "boolean") errs.push("settings.light invalid");
     }
     if (!Array.isArray(s.entries)) errs.push("entries is not a list");
     else s.entries.forEach(function (e, i) {
@@ -2143,6 +2170,9 @@ var App = (function () {
     var n;
     switch (type) {
       case "settings/setTerm": if (p !== "b" && p !== "p") return s; n = clone(s); n.settings.term = p; return n;
+      case "settings/setTextSize": if (p !== null && TEXTSIZES.indexOf(p) < 0) return s; n = clone(s); n.settings.textSize = p; return n;
+      case "settings/setContrast": if (p !== null && typeof p !== "boolean") return s; n = clone(s); n.settings.contrast = p; return n;
+      case "settings/setLight": if (p !== null && typeof p !== "boolean") return s; n = clone(s); n.settings.light = p; return n;
       case "settings/setFocus": if (p !== null && STAGES.indexOf(p) < 0) return s; n = clone(s); n.settings.focus = p; return n;
       case "settings/onboarded": n = clone(s); n.settings.onboarded = true; return n;
       case "settings/setLast": n = clone(s); n.settings.last = { tab: p.tab, route: p.route }; return n;
@@ -2239,6 +2269,13 @@ var App = (function () {
     var s2 = reduce(s1, "settings/setFocus", "achiever"); ok(s2.settings.focus === "achiever", "setFocus");
     ok(reduce(s2, "settings/setFocus", "buddha") === s2, "setFocus rejects non-stage");
     ok(reduce(s2, "settings/onboarded").settings.onboarded === true, "onboarded");
+    var d1 = reduce(s0, "settings/setTextSize", "xl"); ok(d1.settings.textSize === "xl" && s0.settings.textSize === null && validate(d1).length === 0, "setTextSize is pure and validates");
+    ok(reduce(d1, "settings/setTextSize", "huge") === d1 && reduce(d1, "settings/setTextSize", null).settings.textSize === null, "setTextSize rejects bad value, null follows the phone");
+    var d2 = reduce(reduce(s0, "settings/setContrast", true), "settings/setLight", true); ok(d2.settings.contrast === true && d2.settings.light === true && validate(d2).length === 0, "contrast and light settings");
+    ok(reduce(d2, "settings/setContrast", "yes") === d2 && reduce(d2, "settings/setLight", 1) === d2, "contrast and light reject non-boolean");
+    var od = clone(s0); delete od.settings.textSize; delete od.settings.contrast; delete od.settings.light; ok(validate(od).length === 0, "older saves without display settings still validate");
+    var bd = clone(s0); bd.settings.textSize = "giant"; ok(validate(bd).length === 1, "bad textSize fails validation");
+    ok(d1.settings.term === "b" && d1.settings.focus === null, "display settings leave lens and focus untouched");
     ok(reduce(s2, "settings/setLast", { tab: "practice", route: "practice" }).settings.last.tab === "practice", "setLast");
     var e = { id: "t1", kind: "daily", date: "2026-01-01", ts: "2026-01-01T09:00:00-06:00", data: { a: "synthetic" } };
     var s3 = reduce(s2, "entries/add", e); ok(s3.entries.length === 1 && s2.entries.length === 0, "add is pure");
@@ -8673,7 +8710,7 @@ var App = (function () {
   function vNotebook() {
     var s = ST(), h = dkBan("notebook", "Your notebook", "Kept in this browser") + '<div class="st-hero dk-after"><p class="ui-muted">Everything here stays in this browser on this device. Nothing is sent anywhere.</p></div>';
     h += '<section class="ui-card"><h2>Settings</h2><p class="ui-muted">These are your choices. PsyDev never changes them for you.</p><p><strong>Reading lens.</strong></p><div class="ui-seg" role="group" aria-label="Reading lens"><button data-act="setTerm" data-v="b" aria-pressed="' + (s.settings.term === "b") + '">Buddhist</button><button data-act="setTerm" data-v="p" aria-pressed="' + (s.settings.term === "p") + '">Psychology</button></div>' +
-      '<label for="nb-focus">Focus layer (optional)</label><select id="nb-focus" data-act-change="focus"><option value="">None</option>' + C.stages.map(function (g) { return '<option value="' + g.id + '"' + (s.settings.focus === g.id ? " selected" : "") + ">" + esc(g.name) + "</option>"; }).join("") + '</select><p class="ui-note">A layer to study more closely, if you like. It is not a label for you.</p></section>';
+      '<label for="nb-focus">Focus layer (optional)</label><select id="nb-focus" data-act-change="focus"><option value="">None</option>' + C.stages.map(function (g) { return '<option value="' + g.id + '"' + (s.settings.focus === g.id ? " selected" : "") + ">" + esc(g.name) + "</option>"; }).join("") + '</select><p class="ui-note">A layer to study more closely, if you like. It is not a label for you.</p></section>' + displayCard();
     var last = s.backup.lastExport;
     h += '<section class="ui-card"><h2>Backup</h2><p class="ui-muted">' + (last ? "Last saved copy: " + esc(new Date(last).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) + "." : "No saved copy yet.") + " Browsers can clear their storage, so save a copy every so often and keep the file somewhere safe.</p>" + (App.sel.backupDue(s) ? '<p class="ui-banner" role="status">You have entries that aren\'t in a backup yet.</p>' : "") +
       '<div class="ui-row"><button class="ui-primary" data-act="export">Save a backup file</button><button data-act="showCopy">Copy as text</button><label class="ui-chip" style="margin:0;font-weight:400;cursor:pointer;min-height:44px" for="nb-import">Restore from a file</label><input id="nb-import" type="file" accept="application/json,.json" class="ui-sr" data-act-change="import"></div>';
@@ -8714,8 +8751,107 @@ var App = (function () {
     return '<main id="view" tabindex="-1"><div class="ui-wrap">' + h + "</div></main>";
   }
 
+  /* ---------- display: text size, contrast, light mode ---------- */
+  var PIX = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  function sysText() { var px = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; return px >= 19.5 ? "xl" : px >= 17.5 ? "lg" : "std"; }
+  function mq(q) { try { return !!(window.matchMedia && matchMedia(q).matches); } catch (x) { return false; } }
+  function dispCfg() {
+    var st = {}; try { st = ST().settings || {}; } catch (x) {}
+    var saver = false; try { saver = !!(navigator.connection && navigator.connection.saveData); } catch (x) {}
+    return {
+      text: st.textSize || sysText(), textOwn: !!st.textSize,
+      contrast: typeof st.contrast === "boolean" ? st.contrast : mq("(prefers-contrast: more)"), contrastOwn: typeof st.contrast === "boolean",
+      light: typeof st.light === "boolean" ? st.light : saver, lightOwn: typeof st.light === "boolean"
+    };
+  }
+  function pixFor(im) {
+    var w = parseInt(im.getAttribute("width"), 10), hh = parseInt(im.getAttribute("height"), 10);
+    return (w > 0 && hh > 0) ? "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + hh + '"/>') : PIX;
+  }
+  function imgFix(im, light, k) {
+    if (light) {
+      if (!im.hasAttribute("data-src")) { var s = im.getAttribute("src"); if (!s || /^data:/.test(s)) return; im.setAttribute("data-src", s); im.setAttribute("src", pixFor(im)); }
+      return;
+    }
+    if (im.hasAttribute("data-src")) { im.setAttribute("src", im.getAttribute("data-src")); im.removeAttribute("data-src"); }
+    if (!im.hasAttribute("decoding")) im.setAttribute("decoding", "async");
+    if (!im.hasAttribute("loading")) im.setAttribute("loading", k < 2 ? "eager" : "lazy");
+  }
+  function imgPass(root) {
+    var light = document.documentElement.hasAttribute("data-light"), list;
+    if (root && root.nodeType === 1) { list = root.tagName === "IMG" ? [root] : [].slice.call(root.querySelectorAll("img")); } else list = [].slice.call(document.querySelectorAll("img"));
+    if (!light) [].forEach.call(document.querySelectorAll("image[data-href]"), function (g) { g.setAttribute("href", g.getAttribute("data-href")); g.removeAttribute("data-href"); });
+    list.forEach(function (im) {
+      var inView = !!im.closest("#view");
+      var pos = inView ? [].indexOf.call(document.querySelectorAll("#view img"), im) : 0;
+      imgFix(im, light, inView ? pos : 0);
+    });
+  }
+  var imgObs = null, LIGHTNOW = false, eagerLeft = 2;
+  /* Pictures are decided before the browser can start fetching them: markup is rewritten as it is inserted. */
+  function imgTag(tag) {
+    if (LIGHTNOW) {
+      return tag.replace(/(\s)src="(?!data:)([^"]*)"/i, function (m, sp, u) { return sp + 'data-src="' + u + '" src="' + pixFor({ getAttribute: function (k) { var r = tag.match(new RegExp("\\s" + k + '="(\\d+)"', "i")); return r ? r[1] : null; } }) + '"'; });
+    }
+    var t = tag;
+    if (!/\sdecoding=/i.test(t)) t = t.replace(/^<img/i, '<img decoding="async"');
+    if (!/\sloading=/i.test(t)) { if (eagerLeft > 0) { eagerLeft--; t = t.replace(/^<img/i, '<img loading="eager"'); } else t = t.replace(/^<img/i, '<img loading="lazy"'); }
+    return t;
+  }
+  function artHtml(s) {
+    if (typeof s !== "string" || s.indexOf("<im") < 0) return s;
+    s = s.replace(/<img\b[^>]*>/gi, imgTag);
+    if (LIGHTNOW) s = s.replace(/<image\b[^>]*>/gi, function (t) { return t.replace(/\s(href|xlink:href)="(?!data:)([^"]*)"/i, ' data-href="$2"'); });
+    return s;
+  }
+  (function () {
+    try {
+      var d = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+      if (d && d.set) Object.defineProperty(Element.prototype, "innerHTML", { configurable: true, enumerable: d.enumerable, get: d.get, set: function (v) { d.set.call(this, artHtml(v)); } });
+      var ia = Element.prototype.insertAdjacentHTML;
+      Element.prototype.insertAdjacentHTML = function (pos, v) { return ia.call(this, pos, artHtml(v)); };
+      var sd = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+      if (sd && sd.set) Object.defineProperty(HTMLImageElement.prototype, "src", { configurable: true, enumerable: sd.enumerable, get: sd.get, set: function (v) { if (LIGHTNOW && typeof v === "string" && !/^data:/.test(v)) { this.setAttribute("data-src", v); return; } sd.set.call(this, v); } });
+    } catch (x) {}
+  })();
+  function applyDisplay() {
+    var c = dispCfg(), de = document.documentElement;
+    if (c.text === "std") de.removeAttribute("data-text"); else de.setAttribute("data-text", c.text);
+    if (c.contrast) de.setAttribute("data-contrast", "hi"); else de.removeAttribute("data-contrast");
+    if (c.light) de.setAttribute("data-light", "1"); else de.removeAttribute("data-light");
+    LIGHTNOW = !!c.light; eagerLeft = 2;
+    if (!imgObs && window.MutationObserver) {
+      imgObs = new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (nd) { if (nd.nodeType === 1) imgPass(nd); }); }); });
+      imgObs.observe(document.body, { childList: true, subtree: true });
+      ["(prefers-contrast: more)", "(prefers-reduced-data: reduce)"].forEach(function (q) { try { var m = matchMedia(q); (m.addEventListener ? m.addEventListener("change", function () { applyDisplay(); }) : 0); } catch (x) {} });
+    }
+    imgPass();
+    return c;
+  }
+  var TSNAME = { std: "Standard", lg: "Large", xl: "Extra large" };
+  function displayCard() {
+    var c = dispCfg();
+    function seg(label, act, items) { return '<p style="margin-top:14px"><strong>' + label + '</strong></p><div class="ui-seg" role="group" aria-label="' + label + '">' + items.map(function (i) { return '<button type="button" data-act="' + act + '" data-v="' + i[0] + '" aria-pressed="' + i[2] + '">' + i[1] + "</button>"; }).join("") + "</div>"; }
+    var h = '<section class="ui-card" id="nb-display"><h2>Display</h2><p class="ui-muted">Make PsyDev easier to read. Until you choose, it follows your phone\'s own settings.</p>';
+    h += seg("Text size", "setTextSize", [["std", "Standard", c.text === "std"], ["lg", "Large", c.text === "lg"], ["xl", "Extra large", c.text === "xl"]]);
+    h += seg("Contrast", "setContrast", [["0", "Standard", !c.contrast], ["1", "High contrast", c.contrast]]);
+    h += '<p class="ui-note">High contrast gives stronger text, clearer outlines and no faint background art, in light and dark.</p>';
+    h += seg("Pictures", "setLight", [["0", "Full pictures", !c.light], ["1", "Light mode", c.light]]);
+    h += '<p class="ui-note">Light mode skips the decorative pictures, so pages load faster and use less data. Your text and layout stay the same.</p>';
+    if (c.textOwn || c.contrastOwn || c.lightOwn) h += '<div class="ui-row"><button type="button" data-act="displayReset">Match my phone again</button></div>';
+    return h + "</section>";
+  }
+  function dispAct(a, v) {
+    if (a === "setTextSize") App.dispatch("settings/setTextSize", v || null);
+    else if (a === "setContrast") App.dispatch("settings/setContrast", v === "1");
+    else if (a === "setLight") App.dispatch("settings/setLight", v === "1");
+    else if (a === "displayReset") { App.dispatch("settings/setTextSize", null); App.dispatch("settings/setContrast", null); App.dispatch("settings/setLight", null); }
+    applyDisplay();
+  }
+
   /* ---------- render ---------- */
   function render() {
+    applyDisplay();
     termSeq = 0; VZ().setPage("", ""); VZ().unmount(); clearSheet();
     document.documentElement.setAttribute("data-lens", mode() === "p" ? "psy" : "bud");
     var r = ui.route, m, out;
@@ -8805,6 +8941,7 @@ var App = (function () {
       case "studyPrint": printSheet(v); break;
       case "setTerm": App.dispatch("settings/setTerm", v); render(); break;
       case "setFocus": App.dispatch("settings/setFocus", v || null); render(); break;
+      case "setTextSize": case "setContrast": case "setLight": case "displayReset": dispAct(a, v); render(); break;
       case "term": {
         var k = t.getAttribute("data-k"), T = C.terms[k], pop = document.getElementById(t.getAttribute("aria-controls")), open = t.getAttribute("aria-expanded") === "true";
         if (!pop || !T) break; t.setAttribute("aria-expanded", String(!open));
@@ -9778,6 +9915,7 @@ var App = (function () {
       '</div>' +
       '<div style="display:flex;flex-direction:column;gap:7px">' +
         '<p class="ui-eyebrow" style="margin-bottom:2px">Display &amp; Privacy</p>' +
+        (function () { var st = App.getState().settings, de = document.documentElement, tx = de.getAttribute("data-text") || "std", hi = de.hasAttribute("data-contrast"), lt = de.hasAttribute("data-light"); return '<button type="button" class="ux-row-btn" data-act="uxTextSize"><span>Text size</span><span>' + ({ std: "Standard", lg: "Large", xl: "Extra large" })[tx] + '</span></button>' + '<button type="button" class="ux-row-btn' + (hi ? ' on' : '') + '" data-act="uxContrast" aria-pressed="' + hi + '"><span>High contrast</span><span>' + (hi ? 'ON' : 'OFF') + '</span></button>' + '<button type="button" class="ux-row-btn' + (lt ? ' on' : '') + '" data-act="uxLight" aria-pressed="' + lt + '"><span>Light mode (skip decorative pictures)</span><span>' + (lt ? 'ON' : 'OFF') + '</span></button>'; })() +
         '<button type="button" class="ux-row-btn' + (ux.demo ? ' on' : '') + '" data-act="uxToggleDemo"><span>Demo / Privacy Mode (Hide Journal)</span><span>' + (ux.demo ? 'ON' : 'OFF') + '</span></button>' +
         '<button type="button" class="ux-row-btn" id="ux-export-edits"><span>Export Inline Text Edits (' + ovCount + ')</span><span>JSON</span></button>' +
       '</div>';
@@ -9919,6 +10057,9 @@ var App = (function () {
     var r = h.ui().route;
 
     if (a === "uxMenu") { ev.stopImmediatePropagation(); openDrawer(); }
+    else if (a === "uxTextSize") { ev.stopImmediatePropagation(); var tx = document.documentElement.getAttribute("data-text") || "std"; App.dispatch("settings/setTextSize", tx === "std" ? "lg" : tx === "lg" ? "xl" : "std"); closeOverlays(); h.render(); openDrawer(); }
+    else if (a === "uxContrast") { ev.stopImmediatePropagation(); App.dispatch("settings/setContrast", !document.documentElement.hasAttribute("data-contrast")); closeOverlays(); h.render(); openDrawer(); }
+    else if (a === "uxLight") { ev.stopImmediatePropagation(); App.dispatch("settings/setLight", !document.documentElement.hasAttribute("data-light")); closeOverlays(); h.render(); openDrawer(); }
     else if (a === "uxCheckin") { ev.stopImmediatePropagation(); openCheckin(); }
     else if (a === "uxToggleDemo") { ev.stopImmediatePropagation(); ux.demo = !ux.demo; saveUX(); closeOverlays(); h.render(); toast(ux.demo ? "Demo Mode ON (journal masked)" : "Demo Mode OFF"); }
     else if (a === "uxToggleDeck") { ev.stopImmediatePropagation(); ux.cardMode = !ux.cardMode; saveUX(); h.render(); }
