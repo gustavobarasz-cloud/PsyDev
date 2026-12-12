@@ -1361,6 +1361,40 @@ html[data-wg] #view>.ui-wrap::before{content:"";display:block;height:16px;margin
 .mfx-pair.chk .mfx-open{stroke-width:2.6;stroke-dasharray:3 3}.mfx-pair.chk .mfx-held{opacity:.55}
 .mfx-pair.dim{opacity:.3}.mfx-pair.sel .mfx-held{stroke:var(--ink);stroke-width:2}
 .mfx-dot{fill:#b0874a}
+/* constellation skin: indigo night, lit gems, soft gold only where a line is drawn */
+.mfx-con{background:radial-gradient(ellipse at 50% 46%,rgba(120,140,220,.24),rgba(120,140,220,0) 62%),linear-gradient(180deg,#151b36,#0d1226 96%);color:#dfe3f2}
+.mfx-con .mfx-bg{fill:transparent}
+.mfx-con .mfx-h{fill:#9aa6d6}
+.mfx-st{fill:#e9eeff;opacity:.4;animation:mfx-tw 5s ease-in-out infinite}
+@keyframes mfx-tw{0%,100%{opacity:.14}50%{opacity:.75}}
+.mfx-con .mfx-ce{stroke:#8f9bd0;stroke-width:1;opacity:.34;stroke-linecap:round}
+.mfx-con .mfx-ce.r{stroke:#9fd0c4;opacity:.4}
+.mfx-cl{fill:none;stroke:#ecd9a6;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .8s ease,opacity .5s;filter:drop-shadow(0 0 3px rgba(236,217,166,.7));pointer-events:none}
+.mfx-cl.lit{stroke-dashoffset:0;opacity:.95}
+.mfx-con .mfx-t{stroke-width:1.6;opacity:.2}.mfx-con .mfx-t.on{stroke-width:2.4;opacity:.9}
+.mfx-pole circle{fill:none;stroke:#e7d3a0;stroke-width:1;opacity:.4}
+.mfx-pole path{fill:#f3e6c0;opacity:.85;filter:drop-shadow(0 0 5px rgba(243,230,192,.7))}
+.mfx-pole{transform-box:fill-box;transform-origin:center;animation:mfx-pl 6s ease-in-out infinite}
+@keyframes mfx-pl{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.mfx-hit{fill:transparent}
+.mfx-con .mfx-held{fill:#222947;stroke:#6b76a6;stroke-width:1}
+.mfx-con .mfx-tl{fill:#d3d9f0}
+.mfx-con .mfx-open{fill:color-mix(in srgb,var(--c) 34%,#121833);stroke:var(--c);stroke-width:1.4;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 70%,transparent));transition:fill .5s,filter .5s,transform .4s;transform-box:fill-box;transform-origin:center}
+.mfx-con .mfx-ll{fill:#f6f2e4}
+.mfx-halo{fill:var(--c);opacity:.12;transform-box:fill-box;transform-origin:center;animation:mfx-br 5s ease-in-out infinite;transition:opacity .4s}
+@keyframes mfx-br{0%,100%{opacity:.07;transform:scale(.9)}50%{opacity:.2;transform:scale(1.1)}}
+.mfx-con .mfx-pair.sel .mfx-halo,.mfx-con .mfx-pair.on .mfx-halo{opacity:.34;animation:none;transform:scale(1.2)}
+.mfx-con .mfx-pair.sel .mfx-open{transform:scale(1.1)}
+.mfx-con .mfx-pair.sel .mfx-held{stroke:#f3e6c0;stroke-width:1.6;fill:#394272}
+.mfx-con .mfx-pair.sel .mfx-tl{fill:#fff}
+.mfx-con .mfx-pair.on .mfx-held{fill:#1b2140;opacity:1}.mfx-con .mfx-pair.on .mfx-tl{fill:#9aa3c9}
+.mfx-con .mfx-pair.on .mfx-open{fill:var(--c);filter:drop-shadow(0 0 9px var(--c))}
+.mfx-con .mfx-pair.on .mfx-ll{fill:#0d1226}
+.mfx-con.has-sel .mfx-pair:not(.sel):not(.on) .mfx-tl,.mfx-con.has-sel .mfx-pair:not(.sel):not(.on) .mfx-ll{opacity:.72}
+.mfx-con .mfx-pair.dim{opacity:.3}
+.mfx-con .mfx-dot{fill:#f6ebc8;filter:drop-shadow(0 0 5px #f1e4bf)}
+.mfx-con .pvz-cap{color:#dfe3f2}.mfx-con .pvz-cap span{color:#aab3d8}
+@media (prefers-reduced-motion:reduce){.mfx-st,.mfx-pole,.mfx-halo{animation:none}.mfx-cl{transition:none}}
 .mfx .pvz-cap{display:flex;flex-direction:column;gap:6px}.mfx-q{font-style:italic}.mfx-act i{font-style:normal;display:inline-block;padding:2px 9px;margin:0 4px 0 0;border-radius:999px;border:1.5px solid var(--c);font-size:13px}
 .mf-pvs{list-style:none;padding:0;margin:8px 0 0}.mf-pvs li{padding:6px 0 6px 14px;border-left:3px solid var(--c,#b0874a);margin:4px 0}.mf-pvs li.chk{border-left-style:dashed;color:var(--muted)}
 .mf-flip{perspective:900px;margin:10px 0}.mf-fc{display:grid;transition:transform .6s;transform-style:preserve-3d}
@@ -6014,6 +6048,16 @@ var App = (function () {
   function X() { return V.ctx ? V.ctx() : null; }
   var SET = "mf";
   var GSETS = { ripen: 1, frame: 1, step: 1 };
+  /* Constellation skin: indigo night, lit gems, gold lines drawn to the neighbours of the tapped node.
+     Switched on per set so it can roll out map by map: add "mf", "ripen", ... here. */
+  var CON = { bw: 1 };
+  function isCon(s) { return !!CON[s || SET]; }
+  function stars() {
+    var s = "", r = 7, i, x, y, z;
+    function nx() { r = (r * 9301 + 49297) % 233280; return r / 233280; }
+    for (i = 0; i < 46; i++) { x = nx() * 400; y = nx() * 246; z = nx(); s += '<circle class="mfx-st" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (0.5 + z * 0.9).toFixed(2) + '" style="animation-delay:' + (z * 6).toFixed(1) + 's"/>'; }
+    return '<g aria-hidden="true">' + s + "</g>";
+  }
   function useSet(arg) { var s = String(arg || ""), mm = s.match(/^(bw|ripen|frame|step)\//); if (mm) { SET = mm[1]; return s.slice(mm[0].length); } SET = "mf"; return s; }
   var PC = { defusion: "#5f9e8f", acceptance: "#5f9e8f", presence: "#6f8fc4", self: "#6f8fc4", values: "#d9a441", action: "#d9a441" };
   var LC = [96, 130], RC = [304, 130], RAD = 70, RING = [200, 128];
@@ -6028,7 +6072,35 @@ var App = (function () {
   }
   function txt(x, y, L, cls) { return '<text x="' + x.toFixed(1) + '" y="' + (y - (L.length - 1) * 5.5 + 3.5).toFixed(1) + '" text-anchor="middle" class="' + cls + '">' + L.map(function (l, i) { return '<tspan x="' + x.toFixed(1) + '" dy="' + (i ? 11 : 0) + '">' + e(l) + "</tspan>"; }).join("") + "</text>"; }
   function enso() { return '<g class="mfx-enso" aria-hidden="true"><path d="M200 92 C 224 92 236 112 236 128 C 236 150 220 166 200 166 C 178 166 164 150 164 128 C 164 108 178 95 196 93"/><circle cx="200" cy="128" r="22"/></g>'; }
+  function pole() { return '<g class="mfx-pole" aria-hidden="true"><circle cx="200" cy="128" r="23"/><path d="M200 101 L203.6 124.4 L227 128 L203.6 131.6 L200 155 L196.4 131.6 L173 128 L196.4 124.4 Z"/></g>'; }
+  function csvg(st, teach) {
+    var S = P(), N = ORDF().length, s = '<rect width="400" height="246" class="mfx-bg"/>' + stars();
+    s += '<text x="96" y="22" text-anchor="middle" class="mfx-h">' + e(S.sides[0]) + '</text><text x="304" y="22" text-anchor="middle" class="mfx-h">' + e(S.sides[1]) + "</text>";
+    s += '<g class="mfx-edges">' + [LC, RC].map(function (c, side) {
+      return ORDF().map(function (_, k) {
+        var a = pos(c, k), b = pos(c, (k + 1) % N), d = ' x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '"';
+        return '<line class="mfx-ce' + (side ? " r" : "") + '"' + d + "/>" + '<line class="mfx-cl" data-k="' + k + '" pathLength="1"' + d + "/>";
+      }).join("");
+    }).join("") + "</g>";
+    s += '<g class="mfx-th">' + ORDF().map(function (id, k) { return '<path class="mfx-t' + (st[id] === "c" ? " on" : "") + '" data-id="' + id + '" d="' + thread(k) + '" style="stroke:' + col(id) + '"/>'; }).join("") + "</g>" + pole();
+    s += ORDF().map(function (id, k) {
+      var it = item(id), a = pos(LC, k), b = pos(RC, k), v = st[id] || "";
+      return '<g class="mfx-pair' + (v === "c" ? " on" : v === "k" ? " chk" : "") + (teach ? "" : (v ? "" : " dim")) + '" data-id="' + id + '"' + (teach ? ' role="button" tabindex="0" aria-label="' + e(it.held.join(" ") + " to " + it.opens.join(" ")) + '"' : "") + ">" +
+        '<rect class="mfx-hit" x="' + (a[0] - 32).toFixed(1) + '" y="' + (a[1] - 21).toFixed(1) + '" width="64" height="42"/>' +
+        '<rect class="mfx-held" x="' + (a[0] - 30).toFixed(1) + '" y="' + (a[1] - 17).toFixed(1) + '" width="60" height="34" rx="9"/>' + txt(a[0], a[1], it.held, "mfx-tl") +
+        '<circle class="mfx-halo" cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="30" style="--c:' + col(id) + '"/>' +
+        '<circle class="mfx-open" cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="22" style="--c:' + col(id) + '"/>' + txt(b[0], b[1], it.opens, "mfx-ll") + "</g>";
+    }).join("");
+    return s + '<circle r="4.5" class="mfx-dot" cx="-20" cy="-20"/>';
+  }
+  function lit(f, id) {
+    var ids = ORDF(), k = ids.indexOf(id), N = ids.length;
+    if (k < 0) return;
+    f.classList.add("has-sel"); f.style.setProperty("--sc", col(id));
+    f.querySelectorAll(".mfx-cl").forEach(function (l) { var j = +l.getAttribute("data-k"); l.classList.toggle("lit", j === k || j === (k + N - 1) % N); });
+  }
   function svg(st, teach) {
+    if (isCon()) return csvg(st, teach);
     var S = P(), s = '<rect width="400" height="246" class="mfx-bg"/>';
     s += '<text x="96" y="22" text-anchor="middle" class="mfx-h">' + e(S.sides[0]) + '</text><text x="304" y="22" text-anchor="middle" class="mfx-h">' + e(S.sides[1]) + "</text>";
     s += '<g class="mfx-edges">' + [LC, RC].map(function (c, side) { var p = ORDF().map(function (_, k) { return pos(c, k); }); return '<path class="mfx-e' + (side ? " r" : "") + '" d="M' + p.map(function (q) { return q[0].toFixed(1) + " " + q[1].toFixed(1); }).join(" L") + ' Z"/>'; }).join("") + "</g>";
@@ -6064,11 +6136,18 @@ var App = (function () {
   R.mfhex = {
     html: function (arg) {
       var orig = arg || ""; arg = useSet(arg); var p = parse(arg), lbl = GSETS[SET] ? "The six turns of " + X().C.grow.tabs[SET].t + ": on the left, where it narrows; through the ensō; on the right, where it grows." + (p.nav ? " Tap a pair to open it below." : p.map ? " The ones this practice made are lit." : "") : p.nav ? "The six turns of a map: on the left, where a feeling held; through the ensō; on the right, where it opens. Tap a pair to open it below." : p.map ? "The six turns of a map, with the ones this map made lit." : "The six turns of a map: on the left, where a feeling held; through the ensō; on the right, where it opens. Tap a pair to read it.";
-      return '<figure class="vz pvz mfx' + (p.map ? " mfx-map" : "") + '" data-vz="mfhex" data-arg="' + e(orig) + '"><svg viewBox="0 0 400 246" class="vz-svg" role="' + (p.map ? "img" : "group") + '" aria-label="' + e(lbl) + '">' + svg(p.st, !p.map) + "</svg>" + (p.map || p.nav ? "" : '<figcaption class="pvz-cap" aria-live="polite">' + cap("") + "</figcaption>") + "</figure>";
+      return '<figure class="vz pvz mfx' + (isCon() ? " mfx-con" : "") + (p.map ? " mfx-map" : "") + '" data-vz="mfhex" data-arg="' + e(orig) + '"><svg viewBox="0 0 400 246" class="vz-svg" role="' + (p.map ? "img" : "group") + '" aria-label="' + e(lbl) + '">' + svg(p.st, !p.map) + "</svg>" + (p.map || p.nav ? "" : '<figcaption class="pvz-cap" aria-live="polite">' + cap("") + "</figcaption>") + "</figure>";
     },
     mount: function (f, arg) {
       arg = useSet(arg); var mySet = SET, p = parse(arg);
-      if (p.nav && p.main) f.querySelectorAll(".mfx-pair").forEach(function (g) { g.classList.toggle("sel", g.getAttribute("data-id") === p.main); });
+      if (p.nav && p.main) { f.querySelectorAll(".mfx-pair").forEach(function (g) { g.classList.toggle("sel", g.getAttribute("data-id") === p.main); }); if (isCon(mySet)) lit(f, p.main); }
+      if (isCon(mySet) && !RM && !p.map && !p.main) {
+        /* idle invitation: a pale light walks the threads until the first touch */
+        var touched = false, ii = 0;
+        f.addEventListener("click", function () { touched = true; }, true);
+        var idle = function () { if (!f.isConnected || touched) return; if (document.hidden) { setTimeout(idle, 3000); return; } SET = mySet; var ids = ORDF(); travel(f, ids[ii++ % ids.length], function () { setTimeout(idle, 1800); }); };
+        setTimeout(idle, 1800);
+      }
       if (p.map) {
         if (RM || !p.main) return;
         var loop = function () { if (!f.isConnected) return; SET = mySet; travel(f, p.main, function () { setTimeout(loop, 1600); }); };
@@ -6077,7 +6156,7 @@ var App = (function () {
       var c = f.querySelector(".pvz-cap");
       f.querySelectorAll(".mfx-pair").forEach(function (g) {
         var id = g.getAttribute("data-id");
-        function go() { SET = mySet; f.querySelectorAll(".mfx-pair").forEach(function (x) { x.classList.toggle("sel", x === g); if (p.nav && x !== g) { x.classList.remove("on"); var tt = f.querySelector('.mfx-t[data-id="' + x.getAttribute("data-id") + '"]'); if (tt) tt.classList.remove("on"); } }); if (c) c.innerHTML = cap(id); if (p.nav) { try { document.dispatchEvent(new CustomEvent("psydev:mfturn", { detail: { id: id, set: mySet } })); } catch (x) {} } travel(f, id, function () { g.classList.add("on"); var t = f.querySelector('.mfx-t[data-id="' + id + '"]'); if (t) t.classList.add("on"); }); }
+        function go() { SET = mySet; f.querySelectorAll(".mfx-pair").forEach(function (x) { x.classList.toggle("sel", x === g); if (p.nav && x !== g) { x.classList.remove("on"); var tt = f.querySelector('.mfx-t[data-id="' + x.getAttribute("data-id") + '"]'); if (tt) tt.classList.remove("on"); } }); if (c) c.innerHTML = cap(id); if (isCon(mySet)) lit(f, id); if (p.nav) { try { document.dispatchEvent(new CustomEvent("psydev:mfturn", { detail: { id: id, set: mySet } })); } catch (x) {} } travel(f, id, function () { g.classList.add("on"); var t = f.querySelector('.mfx-t[data-id="' + id + '"]'); if (t) t.classList.add("on"); }); }
         g.addEventListener("click", go);
         g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
       });
