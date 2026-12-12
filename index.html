@@ -1279,7 +1279,7 @@ html[data-wg="unitive"]{--wg:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.
 .th-pet-dg{fill:url(#thp2)}
 .th-sun-dg img{object-position:50% 62%;transform:scale(1.25)}
 .th-dg{margin-top:10px}
-.dg-nav{display:flex;align-items:center;gap:10px;margin:12px 0 4px}
+.dg-nav{display:flex;align-items:center;gap:10px;margin:8px 0 6px;padding:8px 0;position:sticky;top:calc(var(--safe-t,0px) + 60px);z-index:4;background:var(--paper);scroll-margin-top:calc(var(--safe-t,0px) + 64px)}
 .dg-nav button{border:1px solid var(--line2,#c9cfcb);background:var(--paper);color:var(--ink);border-radius:999px;min-height:42px;padding:0 16px;font:600 15px var(--sans,system-ui);cursor:pointer}
 .dg-nav .dg-all{flex:1}
 .th-m-wrap{position:absolute;width:15.5%;aspect-ratio:2/3;margin:-11.6% 0 0 -7.75%;padding:0;border:0;background:none;cursor:pointer;animation:thspin 150s linear infinite reverse;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 8px rgba(233,201,114,.45))}
@@ -9806,7 +9806,7 @@ var App = (function () {
       case "runGo": if (R) { R.step = +v; render(); window.scrollTo(0, 0); } break;
       case "runExit": ui.run = null; ui.prun = {}; ui.pvSheet = null; ui.procWorld = ""; ui.returnTo = null; ui.returnContext = null; clearInterval(tick); dropWake(); back(); break;
       case "pickDraft": { var pk = t.getAttribute("data-k"); if (R && R.id === "feel") mfClear(pk, v); draft(pk, v); render(); break; }
-      case "dgSel": { var nv = +v, was = ui.dgSel; ui.dgSel = was === nv ? null : nv; render(); if (ui.dgSel != null) { var tg = document.getElementById("h-dr"); if (tg) { try { tg.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } catch (x) {} } var mb = document.querySelector('.dr-m[data-v="' + nv + '"]'); if (mb) mb.focus({ preventScroll: true }); } break; }
+      case "dgSel": { var nv = +v, was = ui.dgSel; ui.dgSel = was === nv ? null : nv; render(); if (ui.dgSel != null) { var tg = document.querySelector(".dg-nav") || document.getElementById("h-dr"); if (tg) { try { tg.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } catch (x) {} } var mb = document.querySelector('.dr-m[data-v="' + nv + '"]'); if (mb) mb.focus({ preventScroll: true }); } break; }
       case "procWay": { var R0 = ui.run; if (R0) { R0.d.way = v || ""; R0.step = v ? 1 : 0; } render(); window.scrollTo(0, 0); break; }
       case "procPace": ui.paceOff = !ui.paceOff; render(); break;
       case "saveProcess": save("process", { way: PWAY[draft("way")] || "", where: draft("where"), like: draft("like") || [], after: draft("after"), okPlace: draft("okPlace"), now: draft("now"), tapAfter: draft("tapAfter"), word: draft("word2") || draft("word"), note: draft("note"), world: draft("world") || activeWorldName() }); break;
