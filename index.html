@@ -7031,11 +7031,6 @@ var App = (function () {
     h += lay ? layersHeroHtml() : thresholdHtml({ home: true });
     var last = s.settings.last && s.settings.last.route;
     if (last && /^(world|stage|intro|bridge|maps|refworlds|dignity|matrix|about)/.test(last)) h += '<button class="st-link" data-act="nav" data-r="' + esc(last) + '"><span><span class="ui-eyebrow">Continue</span><b>' + esc(routeLabel(last)) + "</b></span></button>";
-    h += '<section class="st-tools" aria-label="Study tools"><p class="st-tools-k">Study tools</p><div class="st-tools-row">' +
-      '<button type="button" class="st-tool" data-act="nav" data-r="matrix">Weather × Climate Explorer</button>' +
-      '<button type="button" class="st-tool" data-act="nav" data-r="dignity">10 Elements of Dignity</button>' +
-      '<button type="button" class="st-tool" data-act="nav" data-r="maps">Many maps</button>' +
-      "</div></section>";
     return shell("Study", h, { back: true });
   }
   function vAbout() {
