@@ -1276,6 +1276,12 @@ html[data-wg="unitive"]{--wg:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.
 .th-petals{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:thbloom 2.4s cubic-bezier(.2,.8,.2,1) both}
 .th-pet{fill:url(#thp);stroke:#e2bd5c;stroke-width:1;stroke-opacity:.75;transform-origin:200px 200px}
 .th-pet2{fill:rgba(248,227,160,.16);stroke-opacity:.5}
+.th-pet-dg{fill:url(#thp2)}
+.th-sun-dg img{object-position:50% 62%;transform:scale(1.25)}
+.th-dg{margin-top:10px}
+.dg-nav{display:flex;align-items:center;gap:10px;margin:12px 0 4px}
+.dg-nav button{border:1px solid var(--line2,#c9cfcb);background:var(--paper);color:var(--ink);border-radius:999px;min-height:42px;padding:0 16px;font:600 15px var(--sans,system-ui);cursor:pointer}
+.dg-nav .dg-all{flex:1}
 .th-m-wrap{position:absolute;width:15.5%;aspect-ratio:2/3;margin:-11.6% 0 0 -7.75%;padding:0;border:0;background:none;cursor:pointer;animation:thspin 150s linear infinite reverse;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 8px rgba(233,201,114,.45))}
 .th-m{display:block;position:relative;width:100%;height:100%;background:linear-gradient(160deg,#f8e3a0,#c99a3a 55%,#ecd07c);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0C76 20 100 50 100 72C100 90 78 100 50 100C22 100 0 90 0 72C0 50 24 20 50 0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0C76 20 100 50 100 72C100 90 78 100 50 100C22 100 0 90 0 72C0 50 24 20 50 0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;transition:transform .45s cubic-bezier(.2,.8,.2,1.2)}
 .th-m img{position:absolute;inset:4%;width:92%;height:92%;object-fit:cover;display:block;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0C76 20 100 50 100 72C100 90 78 100 50 100C22 100 0 90 0 72C0 50 24 20 50 0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0C76 20 100 50 100 72C100 90 78 100 50 100C22 100 0 90 0 72C0 50 24 20 50 0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
@@ -7617,15 +7623,82 @@ var App = (function () {
     h += '<div class="st-grid w5">' + C.worlds.map(function (w) { return '<button class="st-tile has-enso" data-act="nav" data-r="world/' + w.id + '/glance">' + (VZ().tile ? VZ().tile(w.id) : '<span class="k" lang="ja">' + esc(w.kanji) + "</span>") + "<b>" + md(w.name) + "</b></button>"; }).join("") + "</div>";
     return shell("The Ten Worlds", h, { back: true });
   }
+  function dgShort(d) { return d.name.replace(/^Acceptance of /, "").replace(/^Benefit of the Doubt$/, "Benefit of the doubt"); }
+  function dgThresholdHtml() {
+    var D = C.dignity, ORDER = ["early", "diplomat", "expert", "achiever", "pluralist", "strategist", "construct-aware", "unitive"];
+    var rings = ORDER.map(function (sid, i) {
+      var rr = 142 - i * 12.5, nm = VZ().cast.name(sid);
+      return '<circle class="th-ring" data-k="l" data-i="' + i + '" cx="200" cy="200" r="' + rr + '" style="animation-delay:-' + (i * 0.7).toFixed(1) + 's"/>' +
+        '<circle class="th-hit" data-k="l" data-i="' + i + '" cx="200" cy="200" r="' + rr + '" tabindex="0" role="button" aria-label="' + esc(nm) + ', a role"/>';
+    }).join("");
+    var meds = D.map(function (d, i) {
+      var a = (-90 + i * 36) * Math.PI / 180;
+      return '<button type="button" class="th-m-wrap" data-k="w" data-i="' + i + '" style="left:' + (50 + 39.5 * Math.cos(a)).toFixed(2) + '%;top:' + (50 + 39.5 * Math.sin(a)).toFixed(2) + '%" aria-label="' + esc(dgShort(d)) + '"><span class="th-m"><img src="img/d-' + esc(d.id) + '.webp" alt="" decoding="async"></span></button>';
+    }).join("");
+    var petal = function (len, wid, rot, cls) { return '<path class="' + cls + '" style="transform:rotate(' + rot + 'deg)" d="M200 200 C ' + (200 + wid) + ' ' + (200 - len * 0.32) + ' ' + (200 + wid * 0.9) + ' ' + (200 - len * 0.78) + ' 200 ' + (200 - len) + ' C ' + (200 - wid * 0.9) + ' ' + (200 - len * 0.78) + ' ' + (200 - wid) + ' ' + (200 - len * 0.32) + ' 200 200Z"/>'; };
+    var lotus = '<svg class="th-petals" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="thp2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f8e3a0" stop-opacity=".05"/><stop offset=".55" stop-color="#e2bd5c" stop-opacity=".22"/><stop offset="1" stop-color="#f3d98a" stop-opacity=".4"/></radialGradient></defs>';
+    for (var pi = 0; pi < 10; pi++) lotus += petal(150, 30, pi * 36, "th-pet th-pet-dg");
+    for (var pj = 0; pj < 10; pj++) lotus += petal(98, 22, pj * 36 + 18, "th-pet th-pet2");
+    lotus += "</svg>";
+    return '<section class="th th-dg" data-dgth="1" aria-label="The ten elements of dignity and the eight roles">' +
+      '<img class="th-sky-img" src="img/hero-night.webp" alt="" decoding="async"><div class="th-sky" aria-hidden="true"></div>' +
+      '<div class="th-stage">' +
+        '<svg class="th-rings" viewBox="0 0 400 400" aria-label="Eight gold rings, one inside the next: the roles">' +
+          '<defs><linearGradient id="thg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e3a0"/><stop offset=".5" stop-color="#c99a3a"/><stop offset="1" stop-color="#ecd07c"/></linearGradient></defs>' + rings + '</svg>' +
+        '<button type="button" class="th-sun th-sun-dg" data-k="c" aria-label="The centre: the ten elements"><img src="img/bn/dignity.webp" alt="" decoding="async"></button>' +
+        '<div class="th-orbit">' + lotus + meds + '</div>' +
+      '</div>' +
+      '<div class="th-cap" aria-live="polite"></div>' +
+    '</section>';
+  }
+  function dgThresholdMount(root) {
+    (root || document).querySelectorAll(".th[data-dgth]:not([data-on])").forEach(function (el) {
+      el.setAttribute("data-on", "1");
+      var cap = el.querySelector(".th-cap"), D = C.dignity, touched = false, cur = -1, timer = 0;
+      var ORDER = ["early", "diplomat", "expert", "achiever", "pluralist", "strategist", "construct-aware", "unitive"];
+      function defaultCap() { cap.innerHTML = '<p class="th-tag">Ten ways to honor a person.</p><p class="th-sub">And ten ways to miss them, quietly. Tap a petal to meet an element, or a ring to hear it through one of eight roles.</p>'; }
+      function clear() { el.querySelectorAll(".is-on").forEach(function (n) { n.classList.remove("is-on"); }); el.classList.remove("is-held"); }
+      function openBtn(i) { return '<button type="button" class="th-go" data-act="dgSel" data-v="' + i + '">Open ' + esc(dgShort(D[i])) + ' →</button>'; }
+      function selW(i) {
+        var d = D[i]; if (!d) return; clear(); cur = i;
+        var b = el.querySelector('.th-m-wrap[data-i="' + i + '"]'); if (b) b.classList.add("is-on"); el.classList.add("is-held");
+        cap.innerHTML = '<p class="th-k">Element ' + (i + 1) + ' of ' + D.length + '</p><p class="th-t">' + esc(dgShort(d)) + '</p><p class="th-l">' + md(d.gloss) + '</p>' + openBtn(i);
+      }
+      function selL(i) {
+        var sid = ORDER[i]; if (!sid) return; clear();
+        el.querySelectorAll('[data-k="l"][data-i="' + i + '"]').forEach(function (n) { n.classList.add("is-on"); }); el.classList.add("is-held");
+        var nm = VZ().cast.name(sid), row = cur > -1 ? (VZ().cast.rows(sid) || [])[cur] : null, g = sid === "early" ? C.earlyStage : (C.stages || []).filter(function (x) { return x.id === sid; })[0];
+        if (row) cap.innerHTML = '<p class="th-k">' + esc(nm) + ' · honors ' + esc(dgShort(D[cur])) + ' when</p><p class="th-l">' + esc(String(row[1]).replace(/…$/, "")) + '.</p><p class="th-k" style="margin-top:12px">and misses it when</p><p class="th-l">' + esc(row[2]) + '.</p>' + openBtn(cur);
+        else cap.innerHTML = '<p class="th-k">' + (i === 0 ? "The outermost role" : i === ORDER.length - 1 ? "The innermost role" : "Role " + (i + 1) + " of " + ORDER.length) + '</p><p class="th-t">' + esc(nm) + '</p><p class="th-l">' + ((g && g.glance && g.glance.question) ? md(g.glance.question) : "Tap an element, then a ring, to hear how this role honors it.") + '</p>';
+      }
+      function selC() { clear(); cur = -1; el.classList.add("is-held"); defaultCap(); }
+      function pickEl(t) { var k = t.getAttribute("data-k"), i = +t.getAttribute("data-i"); if (k === "w") selW(i); else if (k === "l") selL(i); else selC(); }
+      function stopAuto() { touched = true; if (timer) { clearInterval(timer); timer = 0; } }
+      el.addEventListener("click", function (ev) { var t = ev.target.closest("[data-k]"); if (!t || !el.contains(t)) return; stopAuto(); pickEl(t); });
+      el.addEventListener("keydown", function (ev) { if (ev.key !== "Enter" && ev.key !== " ") return; var t = ev.target.closest("[data-k]"); if (!t || t.tagName === "BUTTON") return; ev.preventDefault(); stopAuto(); pickEl(t); });
+      defaultCap();
+      var mq = false; try { mq = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) {}
+      if (!mq) {
+        var n = 0;
+        timer = setInterval(function () {
+          if (!document.body.contains(el)) { clearInterval(timer); timer = 0; return; }
+          if (document.hidden || touched) return;
+          selW(n % D.length); n++;
+          el.classList.remove("is-held");
+        }, 4200);
+      }
+    });
+  }
   function vDignity() {
     var s = ST(), sel = ui.dgSel == null ? -1 : ui.dgSel, D = C.dignity, f = s.settings.focus || "";
-    var h = dkBan("dignity", "The ten dignity elements", "Donna Hicks") + '<div class="st-hero dk-after"><p class="ui-lede">' + md({ p: "Donna Hicks's ten ways people honor, or wound, one another's worth.", b: "Donna Hicks's ten ways people honor, or wound, one another's worth. A psychology of the dignity of life." }) + "</p></div>";
-    h += '<div class="dr-ring" role="group" aria-label="The ten elements. Choose one.">' + D.map(function (d, i) {
-      var a = (-90 + i * 36) * Math.PI / 180, x = 50 + 40 * Math.cos(a), y = 49 + 40 * Math.sin(a);
-      return '<button class="dr-m" data-act="dgSel" data-v="' + i + '" aria-pressed="' + (sel === i) + '" style="left:' + x.toFixed(2) + "%;top:" + y.toFixed(2) + '%"><img src="img/d-' + d.id + '.webp" alt=""><span>' + esc(d.name.replace(/^Acceptance of /, "").replace(/^Benefit of the Doubt$/, "Benefit of the doubt")) + "</span></button>";
-    }).join("") + '<div class="dr-c" aria-live="polite">' + (sel > -1 ? "<b>" + esc(D[sel].name) + "</b><small>" + md(D[sel].gloss) + "</small>" : "<b>Dignity</b><small>Tap an element to open it.</small>") + "</div></div>";
+    var h = dkBan("dignity", "The ten dignity elements", "Donna Hicks");
+    if (sel < 0) h += dgThresholdHtml();
+    else {
+      var pv = D[(sel + D.length - 1) % D.length], nx = D[(sel + 1) % D.length];
+      h += '<nav class="dg-nav" aria-label="Elements"><button type="button" data-act="dgSel" data-v="' + ((sel + D.length - 1) % D.length) + '" aria-label="Previous: ' + esc(pv.name) + '">←</button><button type="button" class="dg-all" data-act="dgSel" data-v="' + sel + '">All ten elements</button><button type="button" data-act="dgSel" data-v="' + ((sel + 1) % D.length) + '" aria-label="Next: ' + esc(nx.name) + '">→</button></nav>';
+    }
     if (ui.peek) h = '<div class="ui-row dg-ret"><button class="ui-primary" data-act="back">Back to your map</button></div>' + h;
-    if (sel < 0) return shell("Dignity elements", h + '<p class="ui-muted dr-hint">Each element opens into its painting, its question, and how the eight roles honor and miss it.</p>', { back: true });
+    if (sel < 0) return shell("Dignity elements", h, { back: true });
     var d = D[sel], name = d.name;
     var paras = d.essay ? String(d.essay).split(/\n\n+/).map(function (t) { return '<p class="proc-expl-text">' + esc(t) + "</p>"; }).join("") : "<p>" + md(d.body) + "</p>";
     h += '<section class="dr-el" aria-labelledby="h-dr"><h2 id="h-dr">' + esc(name) + "</h2>" +
@@ -9298,7 +9371,7 @@ var App = (function () {
     if (contentProblems.length) out = '<div class="ui-wrap"><div class="ui-banner ui-err" role="alert"><strong>Some content didn\'t load correctly.</strong> These parts are missing or incomplete: ' + contentProblems.map(esc).join("; ") + '. Your notebook is not affected.</div></div>' + out;
     $("#app").innerHTML = out;
     VZ().mount($("#app"));
-    try { thresholdMount($("#app")); layersHeroMount($("#app")); } catch (x) {}
+    try { thresholdMount($("#app")); layersHeroMount($("#app")); dgThresholdMount($("#app")); } catch (x) {}
     if (window.PsyUX && PsyUX.afterRender) PsyUX.afterRender(r);
     if (window.__psyReactSync) window.__psyReactSync(r);
   }
@@ -10140,7 +10213,7 @@ var App = (function () {
     if (!mainWrap) return;
 
     // Apply Focus Card Deck on long study views (stage/*, world/*, early, dignity)
-    var isDeckRoute = /^(stage\/|world\/|early$|dignity$)/.test(r);
+    var isDeckRoute = /^(stage\/|world\/|early$)/.test(r);
     if (!isDeckRoute) return;
 
     // Dedicated .wd-deck-zone keeps World gallery hero, ladder, emblem & actions pinned above Focus Cards
