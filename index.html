@@ -1377,6 +1377,8 @@ html[data-wg] #view>.ui-wrap::before{content:"";display:block;height:16px;margin
 .mfx-pole{transform-box:fill-box;transform-origin:center;animation:mfx-pl 6s ease-in-out infinite}
 @keyframes mfx-pl{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .mfx-hit{fill:transparent}
+.mfx-star{fill:#e9c972;font:700 11px var(--sans,system-ui);paint-order:stroke;stroke:#0d1226;stroke-width:2px;pointer-events:none}
+.mfx-act .mfx-tl,.mfx-act .mfx-ll{font-size:8.2px}
 .mfx-con .mfx-held{fill:#222947;stroke:#6b76a6;stroke-width:1}
 .mfx-con .mfx-tl{fill:#d3d9f0}
 .mfx-con .mfx-open{fill:color-mix(in srgb,var(--c) 34%,#121833);stroke:var(--c);stroke-width:1.4;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 70%,transparent));transition:fill .5s,filter .5s,transform .4s;transform-box:fill-box;transform-origin:center}
@@ -1416,7 +1418,7 @@ html[data-wg] #view>.ui-wrap::before{content:"";display:block;height:16px;margin
 /* part 35: six-turns view and metaphor drawings */
 .mf-vw{margin:0 0 12px}
 .mfx-tlead{margin:4px 0 10px}
-.mfx-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.mfx-pills{display:none;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
 .mfx-pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line,#c9c4b8);background:var(--card,transparent);color:var(--ink);font:500 14px var(--sans,system-ui);cursor:pointer}
 .mfx-pill[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .mfx-pill b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:12px}
@@ -6056,7 +6058,7 @@ var App = (function () {
   var GSETS = { ripen: 1, frame: 1, step: 1 };
   /* Constellation skin: indigo night, lit gems, gold lines drawn to the neighbours of the tapped node.
      Switched on per set so it can roll out map by map: add "mf", "ripen", ... here. */
-  var CON = { bw: 1, ripen: 1 };
+  var CON = { bw: 1, mf: 1, act: 1, ripen: 1, frame: 1, step: 1 };
   function isCon(s) { return !!CON[s || SET]; }
   function stars(H) {
     var s = "", r = 7, i, x, y, z;
@@ -6064,10 +6066,14 @@ var App = (function () {
     for (i = 0; i < 46; i++) { x = nx() * 400; y = nx() * (H || 246); z = nx(); s += '<circle class="mfx-st" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (0.5 + z * 0.9).toFixed(2) + '" style="animation-delay:' + (z * 6).toFixed(1) + 's"/>'; }
     return '<g aria-hidden="true">' + s + "</g>";
   }
-  function useSet(arg) { var s = String(arg || ""), mm = s.match(/^(bw|ripen|frame|step)\//); if (mm) { SET = mm[1]; return s.slice(mm[0].length); } SET = "mf"; return s; }
+  var FEAT = [], NAVF = false;
+  function useSet(arg) { var s = String(arg || ""), mm = s.match(/^(bw|act|ripen|frame|step)\//); if (mm) { SET = mm[1]; return s.slice(mm[0].length); } SET = "mf"; return s; }
   var PC = { defusion: "#5f9e8f", acceptance: "#5f9e8f", presence: "#6f8fc4", self: "#6f8fc4", values: "#d9a441", action: "#d9a441" };
   var LC = [96, 130], RC = [304, 130], RAD = 70, RING = [200, 128];
-  function P() { return GSETS[SET] ? X().C.grow.tabs[SET].pv : X().C.feel[SET].pv; }
+  var ACTO = ["self", "acceptance", "presence", "action", "values", "defusion"];
+  var ACTL = { defusion: [["Cognitive", "fusion"], ["Defusion"], "#5f9e8f"], self: [["Conceptualized", "self"], ["Perspective-", "taking self"], "#6f8fc4"], acceptance: [["Experiential", "avoidance"], ["Acceptance"], "#5f9e8f"], presence: [["Rigid", "attention"], ["Presence"], "#6f8fc4"], values: [["Compliant", "goals"], ["Chosen", "values"], "#d9a441"], action: [["Avoidant", "persistence"], ["Committed", "action"], "#d9a441"] };
+  var ACTPV = { sides: ["The trap", "Liberation"], lead: "", list: ACTO.map(function (id) { return { id: id, held: ACTL[id][0], opens: ACTL[id][1], c: ACTL[id][2] }; }) };
+  function P() { return SET === "act" ? ACTPV : GSETS[SET] ? X().C.grow.tabs[SET].pv : X().C.feel[SET].pv; }
   function ORDF() { return P().list.map(function (x) { return x.id; }); }
   function item(id) { return P().list.filter(function (x) { return x.id === id; })[0]; }
   function col(id) { var it = item(id); return it.c || PC[it.act[0]]; }
@@ -6080,7 +6086,7 @@ var App = (function () {
   function enso() { return '<g class="mfx-enso" aria-hidden="true"><path d="M200 92 C 224 92 236 112 236 128 C 236 150 220 166 200 166 C 178 166 164 150 164 128 C 164 108 178 95 196 93"/><circle cx="200" cy="128" r="22"/></g>'; }
   /* Turning mandala: the same pairs on two concentric rings (held tiles outside, opening gems inside) that
      turn slowly together; tapping a pair brings it to the top and stops the turning. */
-  var MAN = { ripen: 1 };
+  var MAN = { bw: 1, mf: 1, act: 1, ripen: 1, frame: 1, step: 1 };
   function isMan(s) { return !!MAN[s || SET]; }
   var MC = [200, 150], MRH = 122, MRO = 70;
   function mpos(k, R) { var a = (-90 + k * 60) * Math.PI / 180; return [MC[0] + R * Math.cos(a), MC[1] + R * Math.sin(a)]; }
@@ -6094,7 +6100,7 @@ var App = (function () {
     }
     return s;
   }
-  function csvg(st, teach) {
+  function csvg(st, teach, nav) {
     var man = isMan(), H = man ? 300 : 246, S = P(), N = ORDF().length, s = '<rect width="400" height="' + H + '" class="mfx-bg"/>' + stars(H);
     var hp = function (k, c) { return man ? mpos(k, MRH) : pos(c, k); }, op = function (k, c) { return man ? mpos(k, MRO) : pos(c, k); };
     if (man) s += '<text x="14" y="22" class="mfx-h">' + e(S.sides[0]) + '</text><text x="386" y="22" text-anchor="end" class="mfx-h">' + e(S.sides[1]) + "</text>";
@@ -6116,7 +6122,7 @@ var App = (function () {
         "<g" + nd + '><rect class="mfx-hit" x="' + (a[0] - 32).toFixed(1) + '" y="' + (a[1] - 21).toFixed(1) + '" width="64" height="42"/>' +
         '<rect class="mfx-held" x="' + (a[0] - 30).toFixed(1) + '" y="' + (a[1] - 17).toFixed(1) + '" width="60" height="34" rx="9"/>' + txt(a[0], a[1], it.held, "mfx-tl") + "</g>" +
         "<g" + nd + '><circle class="mfx-halo" cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="30" style="--c:' + col(id) + '"/>' +
-        '<circle class="mfx-open" cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="22" style="--c:' + col(id) + '"/>' + txt(b[0], b[1], it.opens, "mfx-ll") + "</g></g>";
+        '<circle class="mfx-open" cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="22" style="--c:' + col(id) + '"/>' + txt(b[0], b[1], it.opens, "mfx-ll") + (nav && FEAT.indexOf(id) > -1 ? '<text class="mfx-star" x="' + (b[0] + 17).toFixed(1) + '" y="' + (b[1] - 13).toFixed(1) + '" text-anchor="middle">\u2605</text>' : "") + "</g></g>";
     }).join("");
     return s + '<circle r="4.5" class="mfx-dot" cx="-20" cy="-20"/>' + (man ? "</g>" : "");
   }
@@ -6127,7 +6133,7 @@ var App = (function () {
     f.querySelectorAll(".mfx-cl").forEach(function (l) { var j = +l.getAttribute("data-k"); l.classList.toggle("lit", j === k || j === (k + N - 1) % N); });
   }
   function svg(st, teach) {
-    if (isCon()) return csvg(st, teach);
+    if (isCon()) return csvg(st, teach, NAVF);
     var S = P(), s = '<rect width="400" height="246" class="mfx-bg"/>';
     s += '<text x="96" y="22" text-anchor="middle" class="mfx-h">' + e(S.sides[0]) + '</text><text x="304" y="22" text-anchor="middle" class="mfx-h">' + e(S.sides[1]) + "</text>";
     s += '<g class="mfx-edges">' + [LC, RC].map(function (c, side) { var p = ORDF().map(function (_, k) { return pos(c, k); }); return '<path class="mfx-e' + (side ? " r" : "") + '" d="M' + p.map(function (q) { return q[0].toFixed(1) + " " + q[1].toFixed(1); }).join(" L") + ' Z"/>'; }).join("") + "</g>";
@@ -6161,9 +6167,10 @@ var App = (function () {
     return "<b>" + e(it.held.join(" ")) + " → " + e(it.opens.join(" ")) + '</b><span class="mfx-q">Screen ' + it.scr + ": " + e(it.q) + "</span><span>" + e(it.x) + '</span><span class="mfx-act">In the walk: ' + it.act.map(function (a) { return '<i style="--c:' + PC[a] + '">' + e(ACTN[a]) + "</i>"; }).join(" ") + "</span>";
   }
   R.mfhex = {
+    setFeat: function (a) { FEAT = a || []; },
     html: function (arg) {
-      var orig = arg || ""; arg = useSet(arg); var p = parse(arg), lbl = GSETS[SET] ? "The six turns of " + X().C.grow.tabs[SET].t + ": on the left, where it narrows; through the ensō; on the right, where it grows." + (p.nav ? " Tap a pair to open it below." : p.map ? " The ones this practice made are lit." : "") : p.nav ? "The six turns of a map: on the left, where a feeling held; through the ensō; on the right, where it opens. Tap a pair to open it below." : p.map ? "The six turns of a map, with the ones this map made lit." : "The six turns of a map: on the left, where a feeling held; through the ensō; on the right, where it opens. Tap a pair to read it.";
-      return '<figure class="vz pvz mfx' + (isCon() ? " mfx-con" : "") + (isMan() ? " mfx-man" : "") + (p.map ? " mfx-map" : "") + '" data-vz="mfhex" data-arg="' + e(orig) + '"><svg viewBox="0 0 400 ' + (isMan() ? 300 : 246) + '" class="vz-svg" role="' + (p.map ? "img" : "group") + '" aria-label="' + e(lbl) + '">' + svg(p.st, !p.map) + "</svg>" + (p.map || p.nav ? "" : '<figcaption class="pvz-cap" aria-live="polite">' + cap("") + "</figcaption>") + "</figure>";
+      var orig = arg || ""; arg = useSet(arg); var p = parse(arg); NAVF = !!p.nav; var lbl = SET === "act" ? "ACT six pivots: six traps on the outer ring, six liberation points on the inner ring. Tap a pair to open it below." : GSETS[SET] ? "The six turns of " + X().C.grow.tabs[SET].t + ": on the left, where it narrows; through the ensō; on the right, where it grows." + (p.nav ? " Tap a pair to open it below." : p.map ? " The ones this practice made are lit." : "") : p.nav ? "The six turns of a map: on the left, where a feeling held; through the ensō; on the right, where it opens. Tap a pair to open it below." : p.map ? "The six turns of a map, with the ones this map made lit." : "The six turns of a map: on the left, where a feeling held; through the ensō; on the right, where it opens. Tap a pair to read it.";
+      return '<figure class="vz pvz mfx' + (isCon() ? " mfx-con" : "") + (isMan() ? " mfx-man" : "") + (SET === "act" ? " mfx-act" : "") + (p.map ? " mfx-map" : "") + '" data-vz="mfhex" data-arg="' + e(orig) + '"><svg viewBox="0 0 400 ' + (isMan() ? 300 : 246) + '" class="vz-svg" role="' + (p.map ? "img" : "group") + '" aria-label="' + e(lbl) + '">' + svg(p.st, !p.map) + "</svg>" + (p.map || p.nav ? "" : '<figcaption class="pvz-cap" aria-live="polite">' + cap("") + "</figcaption>") + "</figure>";
     },
     mount: function (f, arg) {
       arg = useSet(arg); var mySet = SET, p = parse(arg);
@@ -6205,7 +6212,7 @@ var App = (function () {
       var c = f.querySelector(".pvz-cap");
       f.querySelectorAll(".mfx-pair").forEach(function (g) {
         var id = g.getAttribute("data-id");
-        function go() { SET = mySet; f.querySelectorAll(".mfx-pair").forEach(function (x) { x.classList.toggle("sel", x === g); if (p.nav && x !== g) { x.classList.remove("on"); var tt = f.querySelector('.mfx-t[data-id="' + x.getAttribute("data-id") + '"]'); if (tt) tt.classList.remove("on"); } }); if (c) c.innerHTML = cap(id); if (isCon(mySet)) lit(f, id); if (f._manGo) f._manGo(id); if (p.nav) { try { document.dispatchEvent(new CustomEvent("psydev:mfturn", { detail: { id: id, set: mySet } })); } catch (x) {} } travel(f, id, function () { g.classList.add("on"); var t = f.querySelector('.mfx-t[data-id="' + id + '"]'); if (t) t.classList.add("on"); }); }
+        function go() { SET = mySet; f.querySelectorAll(".mfx-pair").forEach(function (x) { x.classList.toggle("sel", x === g); if (p.nav && x !== g) { x.classList.remove("on"); var tt = f.querySelector('.mfx-t[data-id="' + x.getAttribute("data-id") + '"]'); if (tt) tt.classList.remove("on"); } }); if (c) c.innerHTML = cap(id); if (isCon(mySet)) lit(f, id); if (f._manGo) f._manGo(id); if (p.nav) { try { document.dispatchEvent(mySet === "act" ? new CustomEvent("psydev:pivot", { detail: { id: id } }) : new CustomEvent("psydev:mfturn", { detail: { id: id, set: mySet } })); } catch (x) {} } travel(f, id, function () { g.classList.add("on"); var t = f.querySelector('.mfx-t[data-id="' + id + '"]'); if (t) t.classList.add("on"); }); }
         g.addEventListener("click", go);
         g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
       });
@@ -8017,7 +8024,8 @@ var App = (function () {
   }
   function vProcTab(tab) {
     var wg = worldGuide(), sel = procSelId(tab), kp = procKeyPivots(tab, wg), wName = activeWorldName();
-    var hero = tab === "process" ? VZ().html("mfhex", "bw/nav:" + sel) : tab === "feel" ? VZ().html("mfhex", "nav:" + sel) : VZ().html("hexaflex", "nav:" + sel);
+    VZ().reg.mfhex.setFeat(kp);
+    var hero = tab === "process" ? VZ().html("mfhex", "bw/nav:" + sel) : tab === "feel" ? VZ().html("mfhex", "nav:" + sel) : VZ().html("mfhex", "act/nav:" + sel);
     var pills = '<div class="mfx-pills" role="group" aria-label="The six pivots">';
     if (tab === "process" || tab === "feel") {
       var list = procList(tab);
@@ -8048,7 +8056,7 @@ var App = (function () {
     ui[key] = v;
     ui.procEx = "held";
     if (tab === "act") {
-      var gp = document.querySelector('.hx.hx-nav .hx-pair[data-id="' + v + '"]');
+      var gp = document.querySelector('.mfx[data-arg^="act/nav"] .mfx-pair[data-id="' + v + '"]') || document.querySelector('.hx.hx-nav .hx-pair[data-id="' + v + '"]');
       if (gp) { gp.dispatchEvent(new MouseEvent("click", { bubbles: true })); return; }
     } else {
       var pre = tab === "process" ? "bw/" : "";
@@ -8403,6 +8411,7 @@ var App = (function () {
   function gTurns(tab) {
     var PVc = GW().tabs[tab].pv, s = gSelId(tab);
     var sg = stageGuide(gLens()), ovMap = sg && sg.turnOverrides && sg.turnOverrides[tab] ? sg.turnOverrides[tab] : null;
+    VZ().reg.mfhex.setFeat(PVc.list.filter(function (x) { return ovMap && ovMap[x.id] && ovMap[x.id].featured; }).map(function (x) { return x.id; }));
     var h = VZ().html("mfhex", tab + "/nav:" + s);
     h += '<div class="mfx-pills" role="group" aria-label="The six turns">' + PVc.list.map(function (x, i) {
       var isFeat = ovMap && ovMap[x.id] && ovMap[x.id].featured;
@@ -8684,6 +8693,7 @@ var App = (function () {
   }
   function tpView(set) {
     var S = tpS(set), PVc = S.pv; if (!ui[S.sel]) ui[S.sel] = S.first;
+    VZ().reg.mfhex.setFeat([]);
     var h = '<p class="mfx-tlead">' + esc(PVc.viewLead) + "</p>" + VZ().html("mfhex", S.pre + "nav:" + ui[S.sel]);
     h += '<div class="mfx-pills" role="group" aria-label="The six turns">' + PVc.list.map(function (x, i) { return '<button type="button" class="mfx-pill" data-act="' + S.sel + '" data-v="' + x.id + '" aria-pressed="' + (ui[S.sel] === x.id) + '" style="--c:' + MFPC[x.act[0]] + '"><b>' + (i + 1) + "</b>" + esc(x.held.join(" ")) + " → " + esc(x.opens.join(" ")) + "</button>"; }).join("") + "</div>";
     return h + '<div id="' + S.panel + '" aria-live="polite">' + tpPanel(set) + "</div>";
