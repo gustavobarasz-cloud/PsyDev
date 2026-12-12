@@ -1301,29 +1301,33 @@ html[data-wg="unitive"]{--wg:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.
 @keyframes thtwk{from{opacity:.5}to{opacity:1}}
 @keyframes thfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.th-orbit,.th-petals,.th-m-wrap,.th-ring,.th-sun,.th-sun img,.th-sky::after,.th-cap>*{animation:none}}
-/* the Layers entrance: nesting dolls */
+/* the Layers entrance: a kabuki theater, one actor per layer */
 .st-two{margin:4px 0 12px}
-.ld-stage{position:relative;width:min(88%,380px);aspect-ratio:1/1.12;margin:0 auto}
-.ld-d{position:absolute;left:50%;bottom:0;transform:translateX(-50%);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}
-.ld-d:focus-visible{outline:2px solid #f8e3a0;outline-offset:4px;border-radius:50% 50% 14% 14%/60% 60% 6% 6%}
-.ld-h{position:absolute;inset:0;border-radius:50% 50% 14% 14%/60% 60% 6% 6%;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#fff 20%) 0%,var(--c) 34%,color-mix(in srgb,var(--c) 55%,#0e1322) 100%);box-shadow:inset 0 0 0 2px #e2bd5c,inset 0 0 0 5px rgba(14,19,34,.35),0 -2px 14px rgba(233,201,114,.25);transition:transform .95s cubic-bezier(.2,.8,.2,1),opacity .9s}
-.ld-h::before{content:"";position:absolute;left:12%;right:12%;top:26%;height:6%;border-radius:99px;background:linear-gradient(90deg,transparent,#f3d98a,transparent);opacity:.85}
-.ld-h::after{content:"";position:absolute;left:50%;top:44%;width:34%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(248,227,160,.55),rgba(248,227,160,0) 70%)}
-.ld-h.l{clip-path:inset(0 50% 0 0)}.ld-h.r{clip-path:inset(0 0 0 50%)}
-.ld-glow{position:absolute;left:50%;top:48%;width:120%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(248,227,160,.8),rgba(248,227,160,0) 62%);opacity:0;transition:opacity .9s;pointer-events:none}
-.ld-fig{position:absolute;left:50%;bottom:6%;height:78%;transform:translateX(-50%) scale(.8);opacity:0;transition:opacity .9s .15s,transform .9s .15s;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));pointer-events:none;border-radius:6px}
-.ld-d.is-cur .ld-glow{opacity:1}
-.ld-d.is-cur .ld-fig{opacity:1;transform:translateX(-50%) scale(1)}
-.ld-d.is-cur .ld-h.l{transform:translateX(-46%) rotate(-7deg);opacity:.9}
-.ld-d.is-cur .ld-h.r{transform:translateX(46%) rotate(7deg);opacity:.9}
-.ld-d.is-out{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(14%)}
-.ld-d.is-out .ld-h.l{transform:translateX(-120%) rotate(-16deg)}.ld-d.is-out .ld-h.r{transform:translateX(120%) rotate(16deg)}
-.ld-d.is-in{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.82)}
-.ld-pips{position:relative;display:flex;justify-content:center;gap:9px;margin:14px 0 0}
-.ld-pip{width:15px;height:15px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:0 0 0 1.5px #e2bd5c;opacity:.7;cursor:pointer;transition:transform .3s,opacity .3s}
-.ld-pip.is-on{opacity:1;transform:scale(1.5);box-shadow:0 0 0 2px #f8e3a0,0 0 12px 2px rgba(248,227,160,.7)}
-.ld-pip:focus-visible{outline:2px solid #f8e3a0;outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.ld-d,.ld-h,.ld-glow,.ld-fig,.ld-pip{transition:none}}
+.tt{padding-top:14px}
+.tt-stage{position:relative;width:min(100%,460px);aspect-ratio:860/1158;margin:0 auto;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px rgba(226,189,92,.55),0 18px 40px -18px rgba(0,0,0,.8);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tt-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 1.6s cubic-bezier(.2,.8,.2,1),filter 1.2s}
+.tt.is-open .tt-bg{transform:scale(1)}
+.tt-dim{position:absolute;inset:0;background:radial-gradient(ellipse 42% 58% at 50% 62%,rgba(0,0,0,0) 0,rgba(6,8,18,.55) 100%);opacity:0;transition:opacity 1s}
+.tt.is-open .tt-dim{opacity:1}
+.tt-beam{position:absolute;left:50%;top:-4%;width:76%;height:92%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 9% at 50% 92%,rgba(255,232,160,.55),rgba(255,232,160,0) 100%),linear-gradient(180deg,rgba(255,236,170,0) 0%,rgba(255,236,170,.16) 60%,rgba(255,236,170,.26) 100%);-webkit-mask:linear-gradient(90deg,transparent 4%,#000 34%,#000 66%,transparent 96%);mask:linear-gradient(90deg,transparent 4%,#000 34%,#000 66%,transparent 96%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);filter:blur(3px);mix-blend-mode:screen;opacity:0;transition:opacity 1s .2s;pointer-events:none}
+.tt.is-open .tt-beam{opacity:1}
+.tt-actor{position:absolute;left:50%;bottom:17%;height:61%;max-width:94%;object-fit:contain;transform:translate(-50%,5%) scale(.96);opacity:0;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,226,150,.25));transition:opacity .7s .35s,transform 1s .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.tt-actor.is-on{opacity:1;transform:translate(-50%,0) scale(1)}
+.tt-cur{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#16120f 0 14%,#c85a26 14% 28%,#1f5a3c 28% 42%);box-shadow:inset 0 -40px 60px -20px rgba(0,0,0,.6),inset 0 30px 40px -20px rgba(0,0,0,.5);transition:transform 1.25s cubic-bezier(.65,0,.25,1)}
+.tt-cur::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 2%,rgba(0,0,0,.14) 2% 4.5%,rgba(255,255,255,0) 4.5% 7%)}
+.tt-cur.l{left:0;transform:translateX(-58%)}.tt-cur.r{right:0;transform:translateX(58%)}
+.tt.is-open .tt-cur.l{transform:translateX(-86%) skewY(-2deg)}
+.tt.is-open .tt-cur.r{transform:translateX(86%) skewY(2deg)}
+.tt-pel{position:absolute;left:0;right:0;top:0;height:9%;background:linear-gradient(180deg,#7a1d12,#4b0f09);box-shadow:0 3px 0 #d9b25a,0 8px 18px rgba(0,0,0,.55);z-index:2}
+.tt-pel::before{content:"";position:absolute;left:6%;right:6%;top:30%;height:2px;background:linear-gradient(90deg,transparent,#f3d98a,transparent)}
+.tt-hint{position:absolute;left:0;right:0;bottom:8%;text-align:center;font:600 12.5px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#f3d98a;text-shadow:0 2px 8px #000;transition:opacity .6s;z-index:2}
+.tt.is-open .tt-hint{opacity:0}
+.tt-bill{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:14px 10px 0}
+.tt-pip{border:0;border-radius:999px;padding:6px 11px;font:600 12.5px var(--sans);color:#fbf1cf;background:color-mix(in srgb,var(--c) 70%,#0e1322);box-shadow:inset 0 0 0 1px rgba(226,189,92,.65);cursor:pointer;transition:transform .25s,box-shadow .25s}
+.tt-pip:hover,.tt-pip:focus,.tt-pip:active{background:color-mix(in srgb,var(--c) 70%,#0e1322);color:#fbf1cf}
+.tt-pip.is-on{background:color-mix(in srgb,var(--c) 85%,#000);color:#fff;transform:translateY(-2px);box-shadow:inset 0 0 0 2px #f8e3a0,0 0 14px 2px rgba(248,227,160,.55)}
+.tt-pip:focus-visible,.tt-stage:focus-visible{outline:2px solid #f8e3a0;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.tt-bg,.tt-dim,.tt-beam,.tt-actor,.tt-cur,.tt-hint,.tt-pip{transition:none}}
 /* sunago on cards, gold rules between sections */
 .ui-card,.mf-rev .mf-r-it,.mf-try,.mf-wordsbox{background-image:var(--dk-sunago);background-size:220px 160px}
 .pg-sec+.pg-sec::before,.mf-sec::before,.dr-roles::before,.dr-notes::before,.mf-next::before{content:"";display:block;height:14px;margin:4px 0 14px;background:var(--dk-rule) center/100% 14px no-repeat}
@@ -6749,43 +6753,55 @@ var App = (function () {
     });
   }
 
-  /* ---------- the Layers entrance: eight nesting dolls that open one inside the next ---------- */
-  var LD_COL = { early: "#8f3a2e", diplomat: "#a63a35", expert: "#b8631f", achiever: "#b9902b", pluralist: "#4d7c4a", strategist: "#2f5d92", "construct-aware": "#2b3f7a", unitive: "#6d4a9a" };
+  /* ---------- the Layers entrance: a kabuki theater, one actor per layer ---------- */
+  var LD_COL = { early: "#8f3a2e", diplomat: "#a63a35", expert: "#b8631f", achiever: "#a9842a", pluralist: "#4d7c4a", strategist: "#2f5d92", "construct-aware": "#2b3f7a", unitive: "#6d4a9a" };
+  function ldName(g) { return g.id === "early" ? "Early self" : (g.title || "The " + g.name); }
   function layersHeroHtml() {
     var layers = (C.earlyStage ? [C.earlyStage] : []).concat(C.stages || []);
-    var dolls = layers.map(function (g, j) {
-      var w = 100 - j * 10.5, h = 100 - j * 9.6, nm = g.id === "early" ? "Early self" : (g.title || "The " + g.name);
-      return '<div class="ld-d" role="button" tabindex="0" data-j="' + j + '" aria-label="' + esc(nm) + (j === 0 ? ", the outermost doll" : j === layers.length - 1 ? ", the innermost doll" : "") + '" style="--c:' + (LD_COL[g.id] || "#8f3a2e") + ";width:" + w.toFixed(1) + "%;height:" + h.toFixed(1) + '%">' +
-        '<span class="ld-glow" aria-hidden="true"></span><img class="ld-fig" src="img/st-' + esc(g.id) + '.webp" alt="" decoding="async">' +
-        '<span class="ld-h l" aria-hidden="true"></span><span class="ld-h r" aria-hidden="true"></span></div>';
-    }).join("");
-    var pips = layers.map(function (g, j) { return '<button type="button" class="ld-pip" data-j="' + j + '" style="--c:' + (LD_COL[g.id] || "#8f3a2e") + '" aria-label="Open ' + esc(g.id === "early" ? "Early self" : (g.title || "The " + g.name)) + '"></button>'; }).join("");
-    return '<section class="th ld" data-ld="1" aria-label="Eight layers, like nesting dolls: each holds the ones outside it">' +
+    var pips = layers.map(function (g, j) { return '<button type="button" class="tt-pip" data-j="' + j + '" style="--c:' + (LD_COL[g.id] || "#8f3a2e") + '">' + esc(ldName(g).replace(/^The /, "")) + '</button>'; }).join("");
+    return '<section class="th tt ld" data-ld="1" aria-label="A theater with eight actors, one for each layer">' +
       '<img class="th-sky-img" src="img/hero-night.webp" alt="" decoding="async"><div class="th-sky" aria-hidden="true"></div>' +
-      '<div class="ld-stage">' + dolls + '</div><div class="ld-pips" role="group" aria-label="Choose a layer">' + pips + '</div><div class="th-cap" aria-live="polite"></div></section>';
+      '<div class="tt-stage" role="button" tabindex="0" aria-label="The stage. Open or close the curtain">' +
+        '<img class="tt-bg" src="img/th/stage.webp" alt="" decoding="async">' +
+        '<div class="tt-dim" aria-hidden="true"></div><div class="tt-beam" aria-hidden="true"></div>' +
+        '<img class="tt-actor" alt="" decoding="async">' +
+        '<div class="tt-cur l" aria-hidden="true"></div><div class="tt-cur r" aria-hidden="true"></div><div class="tt-pel" aria-hidden="true"></div>' +
+        '<p class="tt-hint" aria-hidden="true">Tonight · eight actors · choose one</p>' +
+      '</div>' +
+      '<div class="tt-bill" role="group" aria-label="The cast">' + pips + '</div>' +
+      '<div class="th-cap" aria-live="polite"></div></section>';
   }
   function layersHeroMount(root) {
     (root || document).querySelectorAll(".ld:not([data-on])").forEach(function (el) {
       el.setAttribute("data-on", "1");
-      var layers = (C.earlyStage ? [C.earlyStage] : []).concat(C.stages || []), cap = el.querySelector(".th-cap"), dolls = el.querySelectorAll(".ld-d"), pips = el.querySelectorAll(".ld-pip"), touched = false, timer = 0, k = -1;
-      function defaultCap() { cap.innerHTML = '<p class="th-tag">Eight dolls, one inside the next.</p><p class="th-sub">Each layer holds the ones outside it, so an inner doll can see what an outer doll could only live inside. Tap a doll to open it.</p>'; }
-      function paint() {
-        dolls.forEach(function (d, j) { d.classList.toggle("is-out", k >= 0 && j < k); d.classList.toggle("is-cur", j === k); d.classList.toggle("is-in", k >= 0 && j > k); });
-        pips.forEach(function (b, j) { b.classList.toggle("is-on", j === k); });
-      }
+      var layers = (C.earlyStage ? [C.earlyStage] : []).concat(C.stages || []), cap = el.querySelector(".th-cap"), actor = el.querySelector(".tt-actor"), stageEl = el.querySelector(".tt-stage"), pips = el.querySelectorAll(".tt-pip"), touched = false, timer = 0, k = -1, swap = 0;
+      layers.forEach(function (g) { var im = new Image(); im.decoding = "async"; im.src = "img/th/" + g.id + ".webp"; });
+      function defaultCap() { cap.innerHTML = '<p class="th-tag">Eight actors, one stage.</p><p class="th-sub">Each layer is a role the mind can play, and each one holds the roles before it. Choose an actor and the curtain opens.</p>'; }
+      function close() { k = -1; el.classList.remove("is-open"); actor.classList.remove("is-on"); pips.forEach(function (b) { b.classList.remove("is-on"); }); defaultCap(); }
       function open(j) {
-        k = j; paint();
-        if (j < 0) { defaultCap(); return; }
-        var g = layers[j], nm = g.id === "early" ? "Early self" : (g.title || "The " + g.name), q = g.glance && g.glance.question;
+        var g = layers[j]; if (!g) return close();
+        var was = k >= 0; k = j;
+        pips.forEach(function (b, i) { b.classList.toggle("is-on", i === j); });
+        clearTimeout(swap);
+        actor.classList.remove("is-on");
+        swap = setTimeout(function () {
+          actor.src = "img/th/" + g.id + ".webp"; actor.alt = ldName(g) + ", drawn as an actor in a woodblock print";
+          el.classList.add("is-open");
+          requestAnimationFrame(function () { actor.classList.add("is-on"); });
+        }, was ? 380 : 0);
         var pos = j === 0 ? "The outermost doll" : j === layers.length - 1 ? "The innermost doll" : "Layer " + j + " of " + (layers.length - 1);
-        cap.innerHTML = '<p class="th-k">' + esc(pos) + '</p><p class="th-t">' + esc(nm) + '</p>' + (q ? '<p class="th-l">' + md(q) + '</p>' : "") +
-          '<button type="button" class="th-go" data-act="nav" data-r="stage/' + esc(g.id) + '/glance">Enter ' + esc(nm) + ' →</button>';
+        var q = g.glance && g.glance.question;
+        cap.innerHTML = '<p class="th-k">' + esc(pos) + '</p><p class="th-t">' + esc(ldName(g)) + '</p>' + (q ? '<p class="th-l">' + md(q) + '</p>' : "") +
+          '<button type="button" class="th-go" data-act="nav" data-r="stage/' + esc(g.id) + '/glance">Enter ' + esc(ldName(g)) + ' →</button>';
       }
       function stopAuto() { touched = true; if (timer) { clearInterval(timer); timer = 0; } }
-      function act(t) { var j = +t.getAttribute("data-j"); open(j === k ? -1 : j); }
-      el.addEventListener("click", function (ev) { var t = ev.target.closest(".ld-d,.ld-pip"); if (!t || !el.contains(t)) return; stopAuto(); act(t); });
-      el.addEventListener("keydown", function (ev) { if (ev.key !== "Enter" && ev.key !== " ") return; var t = ev.target.closest(".ld-d"); if (!t) return; ev.preventDefault(); stopAuto(); act(t); });
-      defaultCap(); paint();
+      el.addEventListener("click", function (ev) {
+        var p = ev.target.closest(".tt-pip");
+        if (p && el.contains(p)) { stopAuto(); var j = +p.getAttribute("data-j"); if (j === k) close(); else open(j); return; }
+        if (ev.target.closest(".tt-stage")) { stopAuto(); if (k >= 0) close(); else open(0); }
+      });
+      stageEl.addEventListener("keydown", function (ev) { if (ev.key !== "Enter" && ev.key !== " ") return; ev.preventDefault(); stopAuto(); if (k >= 0) close(); else open(0); });
+      defaultCap();
       var mq = false; try { mq = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) {}
       if (!mq) {
         var n = -1;
@@ -6794,9 +6810,9 @@ var App = (function () {
           timer = setInterval(function () {
             if (!document.body.contains(el)) { clearInterval(timer); timer = 0; return; }
             if (document.hidden || touched) return;
-            n++; if (n > layers.length) n = -1; open(n);
-          }, 3600);
-        }, 1200);
+            n++; if (n >= layers.length) { n = -1; close(); } else open(n);
+          }, 4200);
+        }, 1600);
       }
     });
   }
