@@ -2119,6 +2119,14 @@ circle.ts-d{fill:var(--tsd);stroke:rgba(37,70,107,.25)}circle.ts-s{fill:var(--ts
 .pv-steps{margin:8px 0 12px;padding:0;list-style:none;counter-reset:ps}
 .pv-steps li{counter-increment:ps;position:relative;padding:0 0 0 36px;margin:0 0 10px;font-size:15.5px;line-height:1.5;color:var(--body)}
 .pv-steps li::before{content:counter(ps);position:absolute;left:0;top:0;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font:600 12.5px var(--sans,system-ui);background:color-mix(in srgb,#d9b25a 26%,var(--paper));color:var(--ink);box-shadow:inset 0 0 0 1.5px #d9b25a}
+.dr-faces{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px;scrollbar-width:none;scroll-snap-type:x proximity}
+.dr-faces::-webkit-scrollbar{display:none}
+.dr-face{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;width:62px;padding:0;border:0;background:none;cursor:pointer;font:500 11px/1.15 var(--sans,system-ui);color:var(--muted,#5b6560);scroll-snap-align:center;-webkit-tap-highlight-color:transparent}
+.dr-face img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 18%;box-shadow:0 0 0 1.5px var(--line2,#c9cfcb);transition:box-shadow .25s,transform .25s;background:var(--paper)}
+.dr-face.on{color:var(--ink)}
+.dr-face.on img{box-shadow:0 0 0 2.5px #d9b25a,0 4px 12px rgba(120,90,20,.28);transform:scale(1.07)}
+.dg-essay{margin:14px 0 8px;padding:6px 18px 18px;border:1px solid var(--line2,#c9cfcb);border-radius:16px;background:color-mix(in srgb,var(--paper) 86%,#d9b25a 14%)}
+.dg-essay .dg-q{margin:18px 0 0;padding-top:14px;border-top:1.5px solid #d9b25a}
 .pv-essay{margin:4px 0 10px}.pv-essay .proc-expl-text{margin:10px 0 0;font-size:16.5px;line-height:1.62}
 .proc-expl-text{margin:8px 0 0;font-size:15.5px;line-height:1.55;color:var(--body)}
 .proc-act-note{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
@@ -5536,15 +5544,17 @@ var App = (function () {
         var r = (V.cast.rows(sid) || [])[n - 1]; if (!r) return "";
         return V.deckCard(sid, r, "The " + e(V.cast.name(sid)) + (sid === focus ? " · your focus layer" : "")).replace('<article class="dk-card"', '<article class="dk-card' + (sid === focus ? " dr-focus" : "") + '" data-s="' + sid + '"');
       }).join("");
-      return '<div class="dk dr" data-vz="dgroles" data-arg="' + e(arg) + '"><div class="dk-strip" tabindex="0" aria-label="This element through eight roles. Swipe below the painting or use the arrows.">' + cards + '</div><div class="dk-nav"><button type="button" class="dk-arr" data-d="-1" aria-label="Previous role">←</button><div class="dk-dots" aria-hidden="true">' +
+      var faces = '<div class="dr-faces" role="tablist" aria-label="Choose a role">' + ids.map(function (sid, i) { return '<button type="button" role="tab" class="dr-face' + (i ? "" : " on") + '" data-i="' + i + '" aria-selected="' + (i === 0) + '" aria-label="' + e(V.cast.name(sid)) + '"><img src="img/cast/' + sid + '.webp" alt="" draggable="false" loading="lazy"><span>' + e(String(V.cast.name(sid)).replace(/^The /, "")) + "</span></button>"; }).join("") + "</div>";
+      return '<div class="dk dr" data-vz="dgroles" data-arg="' + e(arg) + '">' + faces + '<div class="dk-strip" tabindex="0" aria-label="This element through eight roles. Swipe below the painting or use the arrows.">' + cards + '</div><div class="dk-nav"><button type="button" class="dk-arr" data-d="-1" aria-label="Previous role">←</button><div class="dk-dots" aria-hidden="true">' +
         ids.map(function (_, i) { return "<span" + (i ? "" : ' class="on"') + "></span>"; }).join("") + '</div><button type="button" class="dk-arr" data-d="1" aria-label="Next role">→</button></div></div>';
     },
     mount: function (el, arg) {
-      var strip = el.querySelector(".dk-strip"), cards = el.querySelectorAll(".dk-card"), dots = el.querySelectorAll(".dk-dots span"), m = DR[arg] || (DR[arg] = { i: 0, st: {} });
+      var strip = el.querySelector(".dk-strip"), cards = el.querySelectorAll(".dk-card"), dots = el.querySelectorAll(".dk-dots span"), m = DR[arg] || (DR[arg] = { i: 0, st: {} }), faces = el.querySelectorAll(".dr-face"), frow = el.querySelector(".dr-faces");
       function go(i, smooth) { i = Math.max(0, Math.min(cards.length - 1, i)); strip.scrollTo({ left: cards[i].offsetLeft - strip.offsetLeft, behavior: smooth && !RM ? "smooth" : "auto" }); }
-      function mark() { var x = strip.scrollLeft, best = 0, bd = 1e9; cards.forEach(function (c, i) { var d = Math.abs(c.offsetLeft - strip.offsetLeft - x); if (d < bd) { bd = d; best = i; } }); m.i = best; dots.forEach(function (d, i) { d.className = i === best ? "on" : ""; }); }
+      function mark() { var x = strip.scrollLeft, best = 0, bd = 1e9; cards.forEach(function (c, i) { var d = Math.abs(c.offsetLeft - strip.offsetLeft - x); if (d < bd) { bd = d; best = i; } }); m.i = best; dots.forEach(function (d, i) { d.className = i === best ? "on" : ""; }); faces.forEach(function (f, i) { f.classList.toggle("on", i === best); f.setAttribute("aria-selected", i === best ? "true" : "false"); if (i === best && frow) { var tgt = f.offsetLeft - (frow.clientWidth - f.offsetWidth) / 2; frow.scrollTo({ left: tgt, behavior: RM ? "auto" : "smooth" }); } }); }
       var tm; strip.addEventListener("scroll", function () { clearTimeout(tm); tm = setTimeout(mark, 60); });
       el.querySelectorAll(".dk-arr").forEach(function (b) { b.addEventListener("click", function () { go(m.i + +b.getAttribute("data-d"), true); }); });
+      faces.forEach(function (f) { f.addEventListener("click", function () { go(+f.getAttribute("data-i"), true); }); });
       strip.addEventListener("keydown", function (ev) { if (ev.target.classList && ev.target.classList.contains("dk-line")) return; var k = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (k) { ev.preventDefault(); go(m.i + k, true); } });
       cards.forEach(function (c, ci) { V.mountCard(c, m.st[ci] || (m.st[ci] = { v: 0, back: 0 })); });
       requestAnimationFrame(function () { go(m.i, false); mark(); });
@@ -7617,9 +7627,10 @@ var App = (function () {
     if (ui.peek) h = '<div class="ui-row dg-ret"><button class="ui-primary" data-act="back">Back to your map</button></div>' + h;
     if (sel < 0) return shell("Dignity elements", h + '<p class="ui-muted dr-hint">Each element opens into its painting, its question, and how the eight roles honor and miss it.</p>', { back: true });
     var d = D[sel], name = d.name;
-    h += '<section class="dr-el" aria-labelledby="h-dr"><h2 id="h-dr">' + esc(name) + "</h2>" + VZ().html("dgart", d.id) + (d.essay ? '<div class="pv-essay dg-essay">' + String(d.essay).split(/\n\n+/).map(function (t) { return '<p class="proc-expl-text">' + esc(t) + "</p>"; }).join("") + "</div>" : "<p>" + md(d.body) + "</p>") + '<p class="pg-q">' + md(d.question) + "</p>" +
-      '<div class="ui-row"><button class="ui-primary" data-act="dgWeek" data-v="' + sel + '">Make this my element for the week</button></div>' + (function () { var fam = C.feel.clusters.filter(function (c) { return c.dg.indexOf(name) > -1; }).map(function (c) { return c.n; }); return (fam.length ? '<p class="dr-feel">When this one is missed, it often shows up as ' + esc(fam.join(", ").replace(/, ([^,]*)$/, " or $1").toLowerCase()) + ".</p>" : "") + '<div class="ui-row"><button data-act="mapIt" data-v="' + sel + '">Map a feeling about this</button></div>'; })() + '</section>';
-    h += '<section class="dr-roles" aria-labelledby="h-drr"><h2 id="h-drr">' + esc(name) + ", through eight roles</h2><p class=\"ui-muted\">The same element, honored and missed in eight ways of making meaning. Drag the line across a painting to see it slip; turn the card for a practice." + (f ? " Your focus layer comes first." : "") + "</p>" + VZ().html("dgroles", d.id + ":" + f) + "</section>";
+    var paras = d.essay ? String(d.essay).split(/\n\n+/).map(function (t) { return '<p class="proc-expl-text">' + esc(t) + "</p>"; }).join("") : "<p>" + md(d.body) + "</p>";
+    h += '<section class="dr-el" aria-labelledby="h-dr"><h2 id="h-dr">' + esc(name) + "</h2>" +
+      vizFold(name + " through eight roles", VZ().html("dgroles", d.id + ":" + f)) +
+      '<div class="pv-essay dg-essay">' + paras + '<p class="pg-q dg-q">' + md(d.question) + "</p></div></section>";
     var mine = App.sel.entriesNewestFirst(s).filter(function (en) { var x = en.data || {}; return (x.element && String(x.element).replace(/[*_]/g, "") === name) || (x.kind === "map" && (x.dignity || []).indexOf(name) > -1); }).slice(0, 6);
     h += '<section class="dr-notes" aria-labelledby="h-drn"><h2 id="h-drn">Your notes on ' + esc(name) + "</h2>" + (mine.length ? mine.map(function (en) { return '<button class="nb-entry" data-act="nav" data-r="entry/' + en.id + '"><span class="d">' + esc(niceDate(en)) + "</span><b>" + esc(kindLabel(en.kind)) + '</b><span class="x">' + esc(summary(en)) + "</span></button>"; }).join("") : '<p class="ui-muted">Nothing yet. Entries that name this element (feeling maps, daily reflections, weekly dignity practice, cards you keep from the layer) gather here.</p>') + "</section>";
     return shell("Dignity elements", h, { back: true });
