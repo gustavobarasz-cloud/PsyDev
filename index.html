@@ -2164,6 +2164,12 @@ circle.ts-d{fill:var(--tsd);stroke:rgba(37,70,107,.25)}circle.ts-s{fill:var(--ts
   padding:14px 16px 16px;
 }
 .proc-viz .pvz,.proc-viz .mm{margin:6px 0 0}
+.pv-fold.proc-viz{background:none;border:0;border-radius:0;padding:0;margin:8px 0 16px}
+.pv-fold-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
+.pv-fold-btn{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:3px 11px;border-radius:999px;border:1px solid var(--line2,#a9b3ae);background:transparent;color:var(--muted);font:600 12.5px var(--sans,system-ui);cursor:pointer}
+.pv-fold-btn svg{transition:transform .25s}.pv-fold[data-open="0"] .pv-fold-btn svg{transform:rotate(-90deg)}
+.pv-fold-btn:focus-visible{outline:2px solid var(--focus,#19);outline-offset:2px}
+.pv-fold-body[hidden]{display:none}
 .proc-viz-sub{margin:2px 0 6px;font-size:14px;color:var(--muted)}
 .grow-lenses-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .grow-ctx-stack{display:flex;flex-direction:column;gap:10px}
@@ -7981,6 +7987,13 @@ var App = (function () {
       '<button type="button" class="proc-save-btn" data-act="saveProcPivot" data-tab="' + esc(tab) + '" data-pv="' + esc(sel) + '">Save to Notebook</button></div>';
     return h;
   }
+  function vizOpen() { if (ui.vizOpen === undefined) { try { ui.vizOpen = localStorage.getItem("psydev.vizOpen") !== "0"; } catch (x) { ui.vizOpen = true; } } return ui.vizOpen; }
+  function vizFold(title, inner) {
+    var o = vizOpen();
+    return '<section class="proc-viz pv-fold" data-open="' + (o ? 1 : 0) + '"><div class="pv-fold-head"><p class="ui-eyebrow" style="margin:0">Interactive visual · ' + esc(title) + '</p>' +
+      '<button type="button" class="pv-fold-btn" data-act="vizFold" aria-expanded="' + o + '"><span>' + (o ? "Hide" : "Show") + '</span><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
+      '<div class="pv-fold-body"' + (o ? "" : " hidden") + ">" + inner + "</div></section>";
+  }
   function procPivotPanel(tab, sel) {
     var wg = worldGuide(), wName = activeWorldName();
     var h = "";
@@ -7989,7 +8002,7 @@ var App = (function () {
       var x = PVc.list.filter(function (y) { return y.id === sel; })[0] || PVc.list[0];
       var c = MFPC[x.act[0]], ex = x.ex || ["", "", "", ""], sh = ui.procEx === "turn";
       var pTitle = x.held.join(" ") + " → " + x.opens.join(" ");
-      h += '<section class="proc-expl"><h3 class="mfx-ph">' + esc(pTitle) + "</h3>" +
+      h += '<section class="proc-expl"><h3 class="mfx-ph">' + esc(pTitle) + "</h3>" + vizFold(x.metaT, VZ().html("mfmeta", sel)) +
         '<div class="mfx-cards" style="--c:' + c + '">' +
         '<div class="mfx-card mfx-c1"><small>' + esc(PVc.cards[0]) + "</small><b>" + esc(x.held.join(" ")) + "</b><p>" + esc(x.heldD) + "</p></div>" +
         '<div class="mfx-card mfx-c2"><small>' + esc(PVc.cards[1]) + "</small><b>" + esc(x.q) + "</b></div>" +
@@ -8004,12 +8017,11 @@ var App = (function () {
         h += '<section class="proc-world-ctx"><img src="img/wt-' + esc(wg.id) + '.webp" alt=""><div><p class="ui-eyebrow" style="margin:0">' + esc(wName) + " · " + esc(pTitle) + "</p><p>" + md(wNote) + "</p></div></section>";
       }
       h += '<section class="proc-prac"><div class="proc-prac-head"><p class="ui-eyebrow" style="margin:0">Practice · ' + esc(x.opens.join(" ")) + "</p></div>" + procPractice(tab, sel, wg) + "</section>";
-      h += '<section class="proc-viz"><p class="ui-eyebrow" style="margin:0">Interactive visual · ' + esc(x.metaT) + "</p>" + VZ().html("mfmeta", sel) + "</section>";
     } else {
       var p = PV(sel) || C.act.pivots[0];
       var aTitle = p.trap[0] + " → " + p.pivot[0];
       var deepLines = (p.deeper || []).slice(0, 2).map(function (line) { return '<p class="proc-act-note">' + md(line) + "</p>"; }).join("");
-      h += '<section class="proc-expl"><p class="ui-eyebrow" style="margin:0">' + esc(p.tag) + '</p><h3 class="mfx-ph">' + esc(aTitle) + "</h3>" +
+      h += '<section class="proc-expl"><p class="ui-eyebrow" style="margin:0">' + esc(p.tag) + '</p><h3 class="mfx-ph">' + esc(aTitle) + "</h3>" + vizFold(p.n, VZ().html("pivot", sel === "values" ? "values:1" : sel)) +
         '<div class="pv-tp"><div class="pv-t"><small>The trap</small><b>' + esc(p.trap[0]) + "</b><p>" + md(p.trap[1]) + '</p></div><div class="pv-p"><small>The pivot</small><b>' + esc(p.pivot[0]) + "</b><p>" + md(p.pivot[1]) + "</p></div></div>" +
         '<p class="proc-expl-text">Redirects ' + esc(p.yearn) + ". " + (mode() === "b" && p.b ? md(p.b) : "") + "</p>" +
         deepLines + "</section>";
@@ -8018,7 +8030,6 @@ var App = (function () {
         h += '<section class="proc-world-ctx"><img src="img/wt-' + esc(wg.id) + '.webp" alt=""><div><p class="ui-eyebrow" style="margin:0">' + esc(wName) + " · " + esc(p.n) + "</p><p>" + md(awNote) + "</p></div></section>";
       }
       h += '<section class="proc-prac"><div class="proc-prac-head"><p class="ui-eyebrow" style="margin:0">Practice · ' + esc(p.n) + "</p></div>" + procPractice("act", sel, wg) + "</section>";
-      h += '<section class="proc-viz"><p class="ui-eyebrow" style="margin:0">Interactive visual · ' + esc(p.n) + "</p>" + VZ().html("pivot", sel === "values" ? "values:1" : sel) + "</section>";
     }
     return h;
   }
@@ -8369,7 +8380,7 @@ var App = (function () {
 
     var h = '<section class="proc-expl">' +
       '<h3 class="mfx-ph">' + esc(pTitle) + "</h3>" +
-      '<p class="grow-tag">' + esc(x.tag) + "</p>" +
+      '<p class="grow-tag">' + esc(x.tag) + "</p>" + vizFold(x.metaT, VZ().html("mfmeta", x.id)) +
       '<div class="mfx-cards" style="--c:' + x.c + '">' +
         '<div class="mfx-card mfx-c1"><small>' + esc(PVc.cards[0]) + "</small><b>" + esc(x.held.join(" ")) + "</b><p>" + esc(x.heldD) + "</p></div>" +
         '<div class="mfx-card mfx-c2"><small>' + esc(PVc.cards[1]) + "</small><b>" + esc(x.q) + "</b></div>" +
@@ -8405,7 +8416,6 @@ var App = (function () {
 
     h += '<section class="proc-prac"><div class="proc-prac-head"><p class="ui-eyebrow" style="margin:0">Practice · ' + esc(x.opens.join(" ")) + "</p></div>" +
       growPractice(tab, x.id, sg, wg) + "</section>";
-    h += '<section class="proc-viz"><p class="ui-eyebrow" style="margin:0">Interactive visual · ' + esc(x.metaT) + "</p>" + VZ().html("mfmeta", x.id) + "</section>";
     return h;
   }
   function gTurns(tab) {
@@ -8683,7 +8693,7 @@ var App = (function () {
   function tpPanel(set) {
     var S = tpS(set), PVc = S.pv, x = PVc.list.filter(function (y) { return y.id === ui[S.sel]; })[0] || PVc.list[0], c = MFPC[x.act[0]], ex = x.ex || ["", "", "", ""], sh = ui[S.ex] === "turn";
     var h = '<h3 class="mfx-ph">' + esc(x.held.join(" ")) + " → " + esc(x.opens.join(" ")) + "</h3>";
-    h += '<p class="ui-eyebrow">' + esc(x.metaT) + "</p>" + VZ().html("mfmeta", x.id);
+    h += vizFold(x.metaT, VZ().html("mfmeta", x.id));
     var where = set === "bw" ? "In Be with it: " + (BWWAY[x.way] || "") + "." : "Screen " + x.scr + " of the map.";
     h += '<div class="mfx-cards" style="--c:' + c + '"><div class="mfx-card mfx-c1"><small>' + esc(PVc.cards[0]) + "</small><b>" + esc(x.held.join(" ")) + "</b><p>" + esc(x.heldD) + '</p></div><div class="mfx-card mfx-c2"><small>' + esc(PVc.cards[1]) + "</small><b>" + esc(x.q) + '</b><p class="ui-muted">' + esc(where) + "</p></div>" + '<div class="mfx-card mfx-c3"><small>' + esc(PVc.cards[2]) + "</small><b>" + esc(x.opens.join(" ")) + "</b><p>" + esc(x.opensD) + "</p></div></div>";
     h += "<p>" + esc(x.x) + "</p>";
@@ -9498,6 +9508,7 @@ var App = (function () {
       case "mfEx": ui.mfEx = v; tpFill("mf"); break;
       case "bwSel": tpSel("bw", v); break;
       case "bwEx": ui.bwEx = v; tpFill("bw"); break;
+      case "vizFold": { ui.vizOpen = !vizOpen(); try { localStorage.setItem("psydev.vizOpen", ui.vizOpen ? "1" : "0"); } catch (x) {} document.querySelectorAll(".pv-fold").forEach(function (sx) { sx.setAttribute("data-open", ui.vizOpen ? "1" : "0"); var bd = sx.querySelector(".pv-fold-body"); if (bd) bd.hidden = !ui.vizOpen; var bt = sx.querySelector(".pv-fold-btn"); if (bt) { bt.setAttribute("aria-expanded", String(ui.vizOpen)); bt.firstChild.textContent = ui.vizOpen ? "Hide" : "Show"; } }); } break;
       case "bwView": ui.bwView = v; render(); window.scrollTo(0, 0); break;
       case "bwExplore": ui.bwView = "turns"; ui.bwSel = v; ui.bwEx = "held"; render(); { var bv = document.querySelector(".mf-vw"); if (bv) bv.scrollIntoView({ block: "start" }); } break;
       case "bwTry": { ui.bwView = "map"; if (v === "arrive") { var ab = document.createElement("button"); ab.setAttribute("data-act", "pTab"); ab.setAttribute("data-v", "arrive"); ab.hidden = true; document.body.appendChild(ab); ab.click(); ab.remove(); } else { var R1 = ui.run; if (R1) { R1.d.way = v; R1.step = 1; } render(); window.scrollTo(0, 0); } } break;
